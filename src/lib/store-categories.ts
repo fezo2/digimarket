@@ -12,7 +12,7 @@ const nameInput = z
   .string()
   .trim()
   .min(2, "اسم التصنيف قصير")
-  .max(40, "اسم التصنيف طويل (٤٠ حرف بالكتير)");
+  .max(40, "اسم التصنيف طويل (40 حرف بالكتير)");
 
 function duplicate(error: unknown): never {
   if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002")

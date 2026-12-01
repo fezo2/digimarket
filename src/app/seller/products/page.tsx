@@ -149,7 +149,7 @@ export default async function ProductsPage({
                       {t("تصنيف المتجر")}
                     </Link>
                   </th>
-                  <th title={t("آخر شهر / ٣ شهور / ٦ شهور")}>{t("المبيعات")}</th>
+                  <th title={t("آخر شهر / 3 شهور / 6 شهور")}>{t("المبيعات")}</th>
                   <th>{t("السعر")}</th>
                   <th>{t("المخزون")}</th>
                   <th>{t("البيع")}</th>

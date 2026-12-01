@@ -27,7 +27,7 @@ const COMMON = new Set([
 
 export function passwordProblem(password: string, email?: string) {
   if (password.length < PASSWORD_MIN)
-    return "الباسورد لازم ١٠ حروف على الأقل";
+    return "الباسورد لازم 10 حروف على الأقل";
   if (password.length > 200) return "الباسورد طويل أوي";
   if (!/\p{L}/u.test(password) || !/\p{N}/u.test(password))
     return "الباسورد لازم يكون فيه حروف وأرقام";

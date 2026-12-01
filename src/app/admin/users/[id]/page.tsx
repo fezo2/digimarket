@@ -1,3 +1,4 @@
+import { ReviewMark } from "@/components/review-mark";
 import { i18n } from "@/lib/prefs";
 import { adminFrom, requireAdmin } from "@/lib/auth";
 import Link from "next/link";
@@ -222,7 +223,7 @@ export default async function UserDetail({
             {user.reviews.map((r) => (
               <div key={r.id} className="py-2">
                 <p className="font-semibold">
-                  {r.positive ? "👍" : "👎"} {r.product.title}
+                  <ReviewMark positive={r.positive} /> {r.product.title}
                   {r.hiddenAt && (
                     <span className="badge ms-2 bg-slate-100">{t("مخفي")}</span>
                   )}

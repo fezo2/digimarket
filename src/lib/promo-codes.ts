@@ -22,7 +22,7 @@ export const promoInput = z
       .string()
       .trim()
       .toUpperCase()
-      .regex(/^[A-Z0-9_-]{3,24}$/, "الكود من ٣ لـ ٢٤ حرف إنجليزي أو رقم من غير مسافات"),
+      .regex(/^[A-Z0-9_-]{3,24}$/, "الكود من 3 لـ 24 حرف إنجليزي أو رقم من غير مسافات"),
     kind: z.enum(["percent", "amount"]),
     value: z.string().trim(),
     minTotal: z.union([z.literal(""), egp("الحد الأدنى للطلب مش صحيح")]).transform((v) => v || 0),
@@ -43,7 +43,7 @@ export const promoInput = z
     if (v.kind === "percent") {
       percentOff = Number(v.value);
       if (!Number.isInteger(percentOff) || percentOff < 1 || percentOff > 90) {
-        ctx.addIssue({ code: "custom", message: "نسبة الخصم من ١ لـ ٩٠٪" });
+        ctx.addIssue({ code: "custom", message: "نسبة الخصم من 1 لـ 90%" });
         return z.NEVER;
       }
     } else {

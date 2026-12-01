@@ -199,7 +199,7 @@ export async function deliverResetEmail(email: string, url: string) {
   await sendEmail(
     email,
     "تغيير باسورد ديجي مصر",
-    "غيّر الباسورد خلال ٣٠ دقيقة: " + url,
+    "غيّر الباسورد خلال 30 دقيقة: " + url,
   );
 }
 export async function sendEmail(

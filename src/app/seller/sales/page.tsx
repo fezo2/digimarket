@@ -1,3 +1,4 @@
+import { ReviewMark } from "@/components/review-mark";
 import { i18n } from "@/lib/prefs";
 import Link from "next/link";
 import { requireSeller } from "@/lib/auth";
@@ -162,7 +163,7 @@ export default async function SellerOrders({
                           {i.title}
                         </Link>
                         {i.quantity > 1 && <span className="text-xs text-slate-500">× {num(i.quantity)}</span>}
-                        {i.order.coupon && <span className="ms-2 text-xs text-slate-500">🏷 {i.order.coupon.code}</span>}
+                        {i.order.coupon && <span className="ms-2 inline-flex items-center gap-1 text-xs text-slate-500"><Icon name="tag" className="size-3.5" />{i.order.coupon.code}</span>}
                       </td>
                       <td>
                         <Link className="font-semibold underline-offset-4 hover:underline" href={`/seller/sales/${i.order.id}`}>
@@ -171,7 +172,7 @@ export default async function SellerOrders({
                       </td>
                       <td className="whitespace-nowrap">{i.order.paidAt && `${day(i.order.paidAt)} ${time(i.order.paidAt)}`}</td>
                       <td dir="ltr" className="text-start">{i.order.buyer.email}</td>
-                      <td>{i.review ? (i.review.positive ? "👍" : "👎") : <span className="text-slate-400">{t("لا")}</span>}</td>
+                      <td>{i.review ? <ReviewMark positive={i.review.positive} /> : <span className="text-slate-400">{t("لا")}</span>}</td>
                       <td>{statusPill[i.order.status]}</td>
                       <td>
                         {i.refundedAmount > 0 ? (

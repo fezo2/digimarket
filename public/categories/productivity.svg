@@ -1,4 +1,4 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
   <rect width="400" height="300" fill="#e0e7ff"/>
-  <text x="200" y="185" font-size="110" text-anchor="middle" font-family="Apple Color Emoji, Segoe UI Emoji, Noto Color Emoji, sans-serif">💼</text>
+  <path transform="translate(140 90) scale(5)" fill="none" stroke="#5b21b6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M4 5h16v10H4zM2 19h20"/>
 </svg>

@@ -150,13 +150,15 @@ body {
 .store-theme .btn-primary:hover {
   background-color: #fde047;
 }
+/* Dark store: a near-neutral page with cards clearly lighter than it and
+   visible borders, so surfaces separate (only a hint of violet remains). */
 .dark .store-theme {
-  --page: #0f0a1d;
-  --surface: #181128;
-  --color-slate-50: #1f1733;
-  --color-slate-100: #271d3f;
-  --color-slate-200: #30254b;
-  --color-slate-300: #45385f;
+  --page: #0c0b12;
+  --surface: #1b1826;
+  --color-slate-50: #232031;
+  --color-slate-100: #2b2739;
+  --color-slate-200: #38334a;
+  --color-slate-300: #4c4662;
   --color-brand-50: rgb(139 92 246 / 0.18);
   --color-brand-100: rgb(139 92 246 / 0.3);
 }
@@ -169,4 +171,10 @@ body {
   .dark .store-theme ::after {
     border-color: var(--color-slate-200);
   }
+}
+
+/* Category art is drawn on pale tints; dim it in the dark store so the tiles
+   don't glare against the dark cards. */
+.dark .store-theme img[src^="/categories/"] {
+  filter: brightness(0.82) saturate(0.9);
 }

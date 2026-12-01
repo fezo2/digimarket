@@ -1,3 +1,4 @@
+import { ReviewMark } from "@/components/review-mark";
 import { i18n } from "@/lib/prefs";
 import { db } from "@/lib/db";
 export async function PublicReviews({
@@ -31,7 +32,7 @@ export async function PublicReviews({
           <span
             className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${r.positive ? "bg-emerald-50" : "bg-red-50"}`}
           >
-            {r.positive ? "👍" : "👎"}
+            <ReviewMark positive={r.positive} />
           </span>
           <div className="min-w-0 flex-1 space-y-1">
           <p className="text-sm">

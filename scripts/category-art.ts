@@ -4,8 +4,9 @@
 //
 // Brand subcategories get the brand itself: its logo (from simple-icons,
 // CC0) on its own colour, or its name when the brand has no public logo.
-// Top-level categories get their emoji on one flat tint. No gradients or
-// decorative shapes: the product is the picture, same as the product images.
+// Top-level categories get a line icon on one flat tint, drawn the same way
+// as the site's own icons (no emoji: they render differently on every
+// system). No gradients or decorative shapes.
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { CATEGORY_TREE } from "../prisma/category-tree";
@@ -98,6 +99,25 @@ const TINTS: Record<string, string> = {
   vpn: "#e0e7ff",
 };
 
+// Line icons on a 24px grid, stroked like src/components/icons.tsx.
+const LINE: Record<string, string> = {
+  games: "M6 11h4M8 9v4M15 12h.01M18 10h.01M17.3 5H6.7a4 4 0 0 0-4 3.6l-.7 6.6A3 3 0 0 0 5 18.5c1 0 1.9-.5 2.4-1.3L9 15h6l1.6 2.2c.5.8 1.4 1.3 2.4 1.3a3 3 0 0 0 3-3.3l-.7-6.6A4 4 0 0 0 17.3 5z",
+  "gift-cards": "M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z",
+  "game-topup": "M6 3h12l4 6-10 12L2 9zM2 9h20M10 3 8 9l4 12 4-12-2-6",
+  "game-accounts": "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0",
+  ai: "M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z",
+  productivity: "M4 5h16v10H4zM2 19h20",
+  design: "M12 19l7-7 3 3-7 7zM18 13l-1.5-7.5L2 2l3.5 14.5L13 18zM2 2l7.6 7.6M11 13a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",
+  streaming: "M3 5h18v12H3zM8 21h8M10 8.5v5l4.5-2.5z",
+  "social-media": "M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z",
+  mobile: "M7 2h10a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM11 18h2",
+  learning: "M22 9 12 4 2 9l10 5zM6 11v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5M22 9v6",
+  vpn: "M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4M12 15v2",
+  "other-game-accounts": "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0",
+  "pc-utilities": "M3 8h18v12H3zM8 8V5h8v3M3 13h18M10 13v2h4v-2",
+  ebooks: "M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z",
+};
+
 function esc(text: string) {
   return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
@@ -134,9 +154,12 @@ function brandArt([logo, bg, word]: [string | null, string, string?]) {
   );
 }
 
-function emojiArt(icon: string, bg: string) {
+function lineArt(slug: string, parent: string, bg: string) {
+  const d = LINE[slug] ?? LINE[parent];
+  if (!d) throw new Error(`no line icon for ${slug}`);
+  // 24px grid scaled ×5 to 120px, centred; stroke ~7px at 400px, ~2px on a small tile.
   return frame(
-    `<text x="200" y="185" font-size="110" text-anchor="middle" font-family="Apple Color Emoji, Segoe UI Emoji, Noto Color Emoji, sans-serif">${icon}</text>`,
+    `<path transform="translate(140 90) scale(5)" fill="none" stroke="#5b21b6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="${d}"/>`,
     bg,
   );
 }
@@ -145,11 +168,11 @@ const out = join(__dirname, "..", "public", "categories");
 let n = 0;
 for (const c of CATEGORY_TREE) {
   const tint = TINTS[c.slug] ?? "#ede9fe";
-  writeFileSync(join(out, `${c.slug}.svg`), emojiArt(c.icon, tint));
+  writeFileSync(join(out, `${c.slug}.svg`), lineArt(c.slug, c.slug, tint));
   n++;
   for (const s of c.children) {
     const brand = BRANDS[s.slug];
-    writeFileSync(join(out, `${s.slug}.svg`), brand ? brandArt(brand) : emojiArt(s.icon, tint));
+    writeFileSync(join(out, `${s.slug}.svg`), brand ? brandArt(brand) : lineArt(s.slug, c.slug, tint));
     n++;
   }
 }

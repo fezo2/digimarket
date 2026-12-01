@@ -160,7 +160,7 @@ test("wallet payouts, refunds and redelivery against PostgreSQL", async (t) => {
             payoutUpdatedAt: new Date(),
           },
         });
-        await assert.rejects(requestPayout(s.userId, 10000), /٢٤ ساعة/);
+        await assert.rejects(requestPayout(s.userId, 10000), /24 ساعة/);
         assert.equal(await db.payout.count({ where: { sellerId: s.id } }), 0);
         assert.equal((await sellerBalance(s.id)).available, 15000);
       },
@@ -200,7 +200,7 @@ test("wallet payouts, refunds and redelivery against PostgreSQL", async (t) => {
         assert.equal(log.action, "seller.payout_account_changed");
         assert.ok(!log.data!.includes(destination.account));
         assert.equal(JSON.parse(log.data!).accountLast4, "5678");
-        await assert.rejects(requestPayout(s.userId, 10000), /٢٤ ساعة/);
+        await assert.rejects(requestPayout(s.userId, 10000), /24 ساعة/);
         await db.sellerProfile.update({
           where: { id: s.id },
           data: { payoutUpdatedAt: new Date(Date.now() - 86400001) },

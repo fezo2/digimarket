@@ -28,7 +28,7 @@ async function mailCode(email: string, code: string, deliver: Deliver) {
   await deliver(
     email,
     `كود تأكيد ديجي مصر: ${code}`,
-    `كود تأكيد حسابك على ديجي مصر هو:\n\n${code}\n\nالكود شغال ١٥ دقيقة. لو انت ماعملتش حساب، تجاهل الرسالة دي.`,
+    `كود تأكيد حسابك على ديجي مصر هو:\n\n${code}\n\nالكود شغال 15 دقيقة. لو انت ماعملتش حساب، تجاهل الرسالة دي.`,
   );
 }
 
@@ -90,7 +90,7 @@ export async function resendSignupCode(id: string, deliver: Deliver = sendEmail)
 
 // Step 2: the right code creates the user, already verified.
 export async function completeSignup(id: string, code: string) {
-  if (!/^\d{6}$/.test(code)) throw new SignupError("الكود ٦ أرقام");
+  if (!/^\d{6}$/.test(code)) throw new SignupError("الكود 6 أرقام");
   return db.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT id FROM "PendingSignup" WHERE id = ${id} FOR UPDATE`;
     const row = await tx.pendingSignup.findUnique({ where: { id } });

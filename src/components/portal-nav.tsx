@@ -3,11 +3,12 @@
 import { useI18n } from "@/components/i18n-provider";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Icon, type IconName } from "@/app/seller/icons";
 
 export type NavItem = {
   href: string;
   label: string;
-  icon: string;
+  icon: IconName;
   count?: number;
   // Exact match only, for a section root like /seller.
   exact?: boolean;
@@ -36,7 +37,7 @@ export function PortalNav({ groups }: { groups: NavGroup[] }) {
               active(i) ? "bg-brand-600 text-white" : "text-slate-600 hover:bg-slate-100"
             }`}
           >
-            <span aria-hidden>{i.icon}</span>
+            <Icon name={i.icon} className="size-4" />
             {i.label}
             {!!i.count && <Count n={i.count} on={active(i)} />}
           </Link>
@@ -59,7 +60,7 @@ export function PortalNav({ groups }: { groups: NavGroup[] }) {
                       : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                   }`}
                 >
-                  <span aria-hidden className="w-5 text-center">{i.icon}</span>
+                  <Icon name={i.icon} className="size-5 shrink-0" />
                   <span className="flex-1">{i.label}</span>
                   {!!i.count && <Count n={i.count} on={false} />}
                 </Link>

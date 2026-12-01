@@ -27,7 +27,7 @@ export function NewPromoForm() {
         </div>
       </div>
       <label className="label">
-        {kind === "percent" ? t("نسبة الخصم (١–٩٠)") : t("قيمة الخصم بالجنيه")}
+        {kind === "percent" ? t("نسبة الخصم (1–90)") : t("قيمة الخصم بالجنيه")}
         <input className="input" name="value" required inputMode="decimal" maxLength={10} />
       </label>
       <label className="label">

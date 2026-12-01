@@ -3,6 +3,7 @@ import { requireAdmin } from "@/lib/auth";
 import { ActionForm } from "@/components/action-form";
 import { checkoutMethods, kashierConfig, paymentConfig } from "@/lib/payments/config";
 import { testKashier } from "./actions";
+import { Icon } from "@/app/seller/icons";
 
 export const dynamic = "force-dynamic";
 
@@ -90,8 +91,8 @@ export default async function Gateway() {
 
 function Check({ ok, label }: { ok: boolean; label: string }) {
   return (
-    <li dir="ltr" className="text-start">
-      {ok ? "✅" : "❌"} {label}
+    <li dir="ltr" className="flex items-center gap-2 text-start">
+      <Icon name={ok ? "check" : "x"} className={`size-4 ${ok ? "text-emerald-600" : "text-red-600"}`} /> {label}
     </li>
   );
 }

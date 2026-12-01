@@ -18,6 +18,7 @@ import { SELLER_TIERS } from "@/lib/config";
 import type { Metadata } from "next";
 import { absolute, absoluteUrl, describe, jsonLd, localized, productBrand } from "@/lib/seo";
 import { productFaq } from "@/lib/product-faq";
+import { splitDescription, type DescriptionLine } from "@/lib/description";
 import { getCurrentUser } from "@/lib/auth";
 import { affiliateSettings, trackAffiliateClick } from "@/lib/affiliate";
 import { affiliateCommission, affiliateRateFor } from "@/lib/affiliate-rules";
@@ -214,6 +215,7 @@ export default async function ProductPage({
     db.product.count({ where: { ...listedProduct, sellerId: product.sellerId } }),
   ]);
   const rating = positivePercent(product.positiveReviews, product.negativeReviews);
+  const description = splitDescription(product.description);
   const sellerRating = positivePercent(product.seller.positiveReviews, product.seller.negativeReviews);
   const off =
     product.compareAtPrice && product.compareAtPrice > product.price
@@ -320,7 +322,7 @@ export default async function ProductPage({
             </p>
             {reservedOnly && (
               <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
-                {t("كل الكمية محجوزة لطلبات لسه مستنية الدفع. لو اتلغت أو مدتها خلصت (٣٠ دقيقة) هترجع للبيع.")}
+                {t("كل الكمية محجوزة لطلبات لسه مستنية الدفع. لو اتلغت أو مدتها خلصت (30 دقيقة) هترجع للبيع.")}
               </p>
             )}
           </div>
@@ -389,17 +391,18 @@ export default async function ProductPage({
             <h2 className="mb-3 text-lg font-extrabold">{t("الوصف")}</h2>
             {/* Supplier text is often English: each line picks its own
                 direction so punctuation and alignment stay right in RTL. */}
-            <div className="space-y-2 leading-8 text-slate-700">
-              {product.description
-                .split(/\n+/)
-                .map((line) => line.trim())
-                .filter(Boolean)
-                .map((line, i) => (
-                  <p key={i} dir="auto" className="text-start break-words">
-                    {line}
-                  </p>
-                ))}
-            </div>
+            <DescriptionLines lines={description.summary} />
+            {description.details.length > 0 && (
+              <details className="group mt-4 rounded-xl border border-slate-200">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-semibold">
+                  {t("تفاصيل المورّد وخطوات التفعيل")}
+                  <Icon name="chevron" className="h-4 w-4 shrink-0 rotate-90 text-slate-400 transition group-open:-rotate-90" />
+                </summary>
+                <div className="border-t border-slate-200 px-4 py-3 text-sm">
+                  <DescriptionLines lines={description.details} />
+                </div>
+              </details>
+            )}
           </section>
           <section id="faq" className="card scroll-mt-24 p-5 sm:p-6">
             <h2 className="mb-2 text-lg font-extrabold">{t("أسئلة شائعة")}</h2>
@@ -415,6 +418,9 @@ export default async function ProductPage({
               ))}
             </div>
           </section>
+          {/* Only once there is something to read: an empty "no reviews yet"
+              box draws the eye to what a new store lacks. */}
+          {reviewCount > 0 && (
           <section id="reviews" className="card scroll-mt-24 p-5 sm:p-6">
             <div className="mb-2 flex flex-wrap items-center gap-3">
               <h2 className="text-lg font-extrabold">{t("التقييمات")}</h2>
@@ -429,6 +435,7 @@ export default async function ProductPage({
             </div>
             <PublicReviews productId={product.id} size={5} />
           </section>
+          )}
         </div>
       </div>
 
@@ -446,6 +453,29 @@ export default async function ProductPage({
       )}
       {inStock && <MobileBuyBar price={money(product.price)} label={t("اشتري دلوقتي")} target="buy" />}
       <ViewTracker productId={product.id} />
+    </div>
+  );
+}
+
+// Description lines: plain text, bullets, and warnings in amber.
+function DescriptionLines({ lines }: { lines: DescriptionLine[] }) {
+  return (
+    <div className="space-y-1.5 leading-7 text-slate-700">
+      {lines.map((line, i) => (
+        <p
+          key={i}
+          dir="auto"
+          className={`text-start break-words ${
+            line.kind === "warning"
+              ? "rounded-lg bg-amber-50 px-3 py-1.5 text-amber-900"
+              : line.kind === "item"
+                ? "flex gap-2 before:mt-3 before:h-1.5 before:w-1.5 before:shrink-0 before:rounded-full before:bg-brand-500 before:content-['']"
+                : ""
+          }`}
+        >
+          {line.kind === "item" ? <span className="min-w-0">{line.text}</span> : line.text}
+        </p>
+      ))}
     </div>
   );
 }

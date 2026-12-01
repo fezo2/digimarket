@@ -157,7 +157,7 @@ export async function requestPayout(userId: string, amount: number) {
         throw new WalletError("احفظ بيانات استلام الأرباح الأول");
       if (payoutUnlockAt(seller.payoutUpdatedAt) > new Date())
         throw new WalletError(
-          "السحب مقفول لمدة ٢٤ ساعة بعد تغيير بيانات الحساب",
+          "السحب مقفول لمدة 24 ساعة بعد تغيير بيانات الحساب",
         );
       if (
         await tx.payout.findFirst({

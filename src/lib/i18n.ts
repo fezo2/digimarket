@@ -21,15 +21,19 @@ export function translate(lang: Lang, text: string, vars?: Vars) {
   return out;
 }
 
+// Arabic pages use Western digits (1, 2, 3): product names, codes and
+// supplier text already do, so prices and dates match them.
+export const AR_LOCALE = "ar-EG-u-nu-latn";
+
 const numbers = {
-  ar: new Intl.NumberFormat("ar-EG", { maximumFractionDigits: 2 }),
+  ar: new Intl.NumberFormat(AR_LOCALE, { maximumFractionDigits: 2 }),
   en: new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }),
 };
 
 const TZ = "Africa/Cairo";
 
 export function toolsFor(lang: Lang) {
-  const loc = lang === "en" ? "en-GB" : "ar-EG";
+  const loc = lang === "en" ? "en-GB" : AR_LOCALE;
   return {
     lang,
     dir: lang === "en" ? ("ltr" as const) : ("rtl" as const),

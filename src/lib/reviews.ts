@@ -36,7 +36,7 @@ export async function writeReview(
       throw new ParticipantError("الطلب مش موجود");
     if (!canReview(item.order.status, item.deliveredAt))
       throw new CommunityError(
-        "التقييم متاح بعد التسليم لمدة ٣٠ يوم للطلب المدفوع",
+        "التقييم متاح بعد التسليم لمدة 30 يوم للطلب المدفوع",
       );
     await lockSeller(tx, item.sellerId);
     if (mode === "create" && item.review)
@@ -48,7 +48,7 @@ export async function writeReview(
         item.review.hiddenAt ||
         !canEditReview(item.review.createdAt, item.review.editedOnce)
       )
-        throw new CommunityError("مسموح تعديل التقييم مرة واحدة خلال ٧ أيام");
+        throw new CommunityError("مسموح تعديل التقييم مرة واحدة خلال 7 أيام");
       const updated = await tx.review.updateMany({
         where: { id: item.review.id, editedOnce: false, hiddenAt: null },
         data: { ...value, editedOnce: true, updatedAt: new Date() },

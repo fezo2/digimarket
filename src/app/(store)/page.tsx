@@ -119,27 +119,29 @@ export default async function HomePage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(STRUCTURED) }} />
 
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <div className="grid grid-cols-1 items-center gap-6 overflow-hidden rounded-3xl bg-brand-950 px-5 py-6 text-white sm:px-10 sm:py-10 xl:grid-cols-[minmax(0,1fr)_auto]">
+        <div className="grid grid-cols-1 items-center gap-4 overflow-hidden rounded-3xl bg-brand-950 px-5 py-5 text-white sm:gap-6 sm:px-10 sm:py-10 xl:grid-cols-[minmax(0,1fr)_auto]">
           <div>
             <p className="badge mb-4 bg-yellow-400 text-brand-950">
               <Icon name="bolt" className="me-1 h-3.5 w-3.5" />
               {t("تسليم فوري بعد الدفع")}
             </p>
-            <h1 className="max-w-xl text-2xl leading-tight font-extrabold text-white sm:text-4xl">
+            <h1 className="max-w-xl text-xl leading-tight font-extrabold text-white sm:text-4xl">
               {t("اشتراكات وبرامج ومفاتيح تفعيل، من تجار موثّقين وبتسليم فوري")}
             </h1>
-            <p className="mt-3 max-w-lg text-sm text-white/75 sm:text-base">
+            <p className="mt-3 hidden max-w-lg text-sm text-white/75 sm:block sm:text-base">
               {t("كل تاجر على ")}{t(SITE_NAME)}{t(" اتحقّقنا من هويته قبل ما يبيع. ادفع بالكارت أو المحفظة، واستلم طلبك في ثواني.")}
             </p>
             <Link href="/search?sort=popular" className="btn mt-6 hidden bg-yellow-400 font-bold text-brand-950 hover:bg-yellow-300 sm:inline-flex">
               {t("تصفّح الأكثر مبيعاً")}
             </Link>
           </div>
-          {/* Real products instead of decoration: what is actually on sale. */}
+          {/* Real products instead of decoration: what is actually on sale.
+              A row of small pictures on phones, so the first screen already
+              shows products; a 3×2 grid beside the text on wide screens. */}
           {heroProducts.length >= 6 && (
-            <div className="hidden grid-cols-3 gap-2 xl:grid">
+            <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 xl:mx-0 xl:grid xl:grid-cols-3 xl:px-0">
               {heroProducts.map((p) => (
-                <Link key={p.slug} href={`/products/${p.slug}`} title={p.title} className="block h-24 w-24 overflow-hidden rounded-xl ring-1 ring-white/10 transition hover:ring-yellow-400">
+                <Link key={p.slug} href={`/products/${p.slug}`} title={p.title} className="block h-16 w-16 shrink-0 overflow-hidden rounded-xl ring-1 ring-white/10 transition hover:ring-yellow-400 sm:h-20 sm:w-20 xl:h-24 xl:w-24">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={p.imageUrl!} alt={p.title} className="h-full w-full object-cover" loading="lazy" />
                 </Link>
@@ -260,7 +262,7 @@ export default async function HomePage() {
                     </span>
                     <span className="text-end text-xs text-slate-500">
                       {t("{n} منتج", { n: num(s._count.products) })}
-                      {rating !== null && <span className="block text-emerald-700">{num(rating)}% 👍</span>}
+                      {rating !== null && <span className="block text-emerald-700">{t("{p}% إيجابي", { p: num(rating) })}</span>}
                     </span>
                   </Link>
                 );

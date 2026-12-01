@@ -61,18 +61,16 @@ export async function ProductCard({ product }: { product: ProductCardData }) {
         <p className="line-clamp-2 min-h-10 text-sm leading-5 font-semibold group-hover:text-brand-600">
           {product.title}
         </p>
-        <p className="truncate text-xs text-slate-500">
-          {product.seller.storeName}
-          {product.seller.type === "COMPANY" && <span className="text-brand-600">{t("· شركة")}</span>}
-        </p>
+        <p className="truncate text-xs text-slate-500">{product.seller.storeName}</p>
         <div className="mt-auto flex flex-wrap items-baseline gap-x-2 pt-1">
           <span className="text-lg font-extrabold">{money(product.price)}</span>
           {off > 0 && (
             <span className="text-xs text-slate-400 line-through">{money(product.compareAtPrice!)}</span>
           )}
         </div>
-        <div className="flex items-center justify-between text-xs text-slate-500">
-          <span>{product.soldCount > 0 ? t("اتباع {n}", { n: num(product.soldCount) }) : t("جديد")}</span>
+        <div className="flex min-h-4 items-center justify-between text-xs text-slate-500">
+          {/* Sales only once there are some: "new" on every card is noise. */}
+          <span>{product.soldCount > 0 && t("اتباع {n}", { n: num(product.soldCount) })}</span>
           {rating !== null && (
             <span className="flex items-center gap-1 text-emerald-700">
               <Icon name="thumb" className="h-3.5 w-3.5" />

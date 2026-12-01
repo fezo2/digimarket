@@ -123,7 +123,7 @@ export default async function SellerDashboard({
   });
   const max = Math.max(1, ...slots.map((s) => s[metric]));
   const show = (v: number) => (metric === "orders" ? num(v) : money(v));
-  const monthName = new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "ar-EG", { month: "short", timeZone: "Africa/Cairo" });
+  const monthName = new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "ar-EG-u-nu-latn", { month: "short", timeZone: "Africa/Cairo" });
   const change = (k: keyof Totals) => (before ? percentChange(now[k], before[k]) : null);
   const tier = SELLER_TIERS[seller.type];
   const reviews = seller.positiveReviews + seller.negativeReviews;
@@ -156,7 +156,7 @@ export default async function SellerDashboard({
       )}
       {news.map((n) => (
         <div key={n.id} className="rounded-2xl bg-blue-50 p-4 text-sm text-blue-900">
-          <p className="font-bold">📢 {n.title}</p>
+          <p className="font-bold">{n.title}</p>
           <p className="whitespace-pre-wrap">{n.body}</p>
         </div>
       ))}
@@ -297,7 +297,7 @@ export default async function SellerDashboard({
                 label={t("نسبة الرضا")}
                 value={reviews ? `${num(Math.round((seller.positiveReviews / reviews) * 100))}%` : "—"}
               />
-              <Fact label={t("تقييمات")} value={`${num(seller.positiveReviews)} 👍 · ${num(seller.negativeReviews)} 👎`} />
+              <Fact label={t("تقييمات")} value={t("{a} إيجابي · {b} سلبي", { a: num(seller.positiveReviews), b: num(seller.negativeReviews) })} />
               <Fact label={t("شكاوى اترد فلوسها")} value={num(refunds)} />
             </dl>
           </Panel>

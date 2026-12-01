@@ -47,7 +47,7 @@ export async function openDispute(
         Date.now() > item.deliveredAt.getTime() + 7 * 86400000
       )
         throw new CommunityError(
-          "الشكوى متاحة خلال ٧ أيام من تسليم الطلب المدفوع",
+          "الشكوى متاحة خلال 7 أيام من تسليم الطلب المدفوع",
         );
       await lockSeller(tx, item.sellerId);
       if (

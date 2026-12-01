@@ -64,7 +64,7 @@ export const POLICY_PAGES: Record<string, PolicyPage> = {
     },
     sections: [
       {
-        heading: { ar: "١. الموافقة على الشروط", en: "1. Accepting these terms" },
+        heading: { ar: "1. الموافقة على الشروط", en: "1. Accepting these terms" },
         paragraphs: [
           {
             ar: "باستخدامك للموقع أو عمل حساب عليه، إنت موافق على الشروط دي وعلى سياسة الخصوصية وسياسة الاسترداد. لو مش موافق، متستخدمش الموقع.",
@@ -77,7 +77,7 @@ export const POLICY_PAGES: Record<string, PolicyPage> = {
         ],
       },
       {
-        heading: { ar: "٢. دور المنصة", en: "2. Our role" },
+        heading: { ar: "2. دور المنصة", en: "2. Our role" },
         paragraphs: [
           {
             ar: "ديجي مصر وسيط بين المشتري والتاجر. التاجر مسؤول عن المنتج، ووصفه، وصلاحيته، وإنه من حقه يبيعه. المنصة مسؤولة عن تشغيل الموقع، واستلام الدفع، وتعليق أرباح التاجر لحد انتهاء فترة الضمان، والفصل في الشكاوى.",
@@ -86,7 +86,7 @@ export const POLICY_PAGES: Record<string, PolicyPage> = {
         ],
       },
       {
-        heading: { ar: "٣. الحسابات", en: "3. Accounts" },
+        heading: { ar: "3. الحسابات", en: "3. Accounts" },
         paragraphs: [
           {
             ar: "إنت مسؤول عن سرية الباسورد وعن أي حاجة بتحصل من حسابك. بلّغنا فوراً لو حسيت إن حد دخل حسابك.",
@@ -99,7 +99,7 @@ export const POLICY_PAGES: Record<string, PolicyPage> = {
         ],
       },
       {
-        heading: { ar: "٤. الشراء والدفع والتسليم", en: "4. Buying, payment and delivery" },
+        heading: { ar: "4. الشراء والدفع والتسليم", en: "4. Buying, payment and delivery" },
         paragraphs: [
           {
             ar: "الأسعار بالجنيه المصري. الدفع بيتم بالطرق الظاهرة وقت الشراء (زي الكروت البنكية والمحافظ الإلكترونية وإنستاباي)، والطلب بيتأكد بعد ما الدفع يوصل ويتراجع.",
@@ -112,7 +112,7 @@ export const POLICY_PAGES: Record<string, PolicyPage> = {
         ],
       },
       {
-        heading: { ar: "٥. شروط التجار", en: "5. Seller terms" },
+        heading: { ar: "5. شروط التجار", en: "5. Seller terms" },
         paragraphs: [
           {
             ar: "التاجر لازم يوثّق هويته (فرد بالبطاقة الشخصية أو شركة بالسجل التجاري) قبل ما منتجاته تظهر، والبيانات لازم تكون صحيحة ومطابقة لبيانات السحب.",
@@ -129,7 +129,7 @@ export const POLICY_PAGES: Record<string, PolicyPage> = {
         ],
       },
       {
-        heading: { ar: "٦. المنتجات الممنوعة", en: "6. Prohibited products" },
+        heading: { ar: "6. المنتجات الممنوعة", en: "6. Prohibited products" },
         paragraphs: [
           {
             ar: "ممنوع بيع: حسابات أو بطاقات مسروقة أو متاخدة بطريقة احتيالية، محتوى مقرصن، أدوات اختراق، أو أي حاجة مخالفة للقانون المصري. التاجر مسؤول قانونياً عن أي منتج مخالف، ومن حقنا نشيله ونقفل الحساب ونحتجز الأرباح المرتبطة بيه.",
@@ -138,7 +138,7 @@ export const POLICY_PAGES: Record<string, PolicyPage> = {
         ],
       },
       {
-        heading: { ar: "٧. الشكاوى والاسترداد", en: "7. Disputes and refunds" },
+        heading: { ar: "7. الشكاوى والاسترداد", en: "7. Disputes and refunds" },
         paragraphs: [
           {
             ar: "المشاكل بتتحل حسب سياسة الاسترداد: المشتري يفتح شكوى من صفحة الطلب، والتاجر يرد، ولو مفيش اتفاق الإدارة بتراجع الأدلة وتحكم، وقرارها نهائي على المنصة.",
@@ -147,7 +147,7 @@ export const POLICY_PAGES: Record<string, PolicyPage> = {
         ],
       },
       {
-        heading: { ar: "٨. حدود المسؤولية", en: "8. Limitation of liability" },
+        heading: { ar: "8. حدود المسؤولية", en: "8. Limitation of liability" },
         paragraphs: [
           {
             ar: "المنتجات الرقمية بتعتمد على شركات تانية (زي أصحاب الألعاب والبرامج والاشتراكات). إحنا مش مسؤولين عن تغييرات تعملها الشركات دي في خدماتها، ومسؤوليتنا في كل الأحوال مش أكتر من قيمة الطلب.",
@@ -156,7 +156,7 @@ export const POLICY_PAGES: Record<string, PolicyPage> = {
         ],
       },
       {
-        heading: { ar: "٩. تعديل الشروط والقانون المطبّق", en: "9. Changes and governing law" },
+        heading: { ar: "9. تعديل الشروط والقانون المطبّق", en: "9. Changes and governing law" },
         paragraphs: [
           {
             ar: "ممكن نعدّل الشروط دي، والنسخة المنشورة هنا هي اللي بيتعمل بيها. الشروط دي خاضعة لقوانين جمهورية مصر العربية.",
@@ -191,15 +191,15 @@ export const POLICY_PAGES: Record<string, PolicyPage> = {
         heading: { ar: "خطوات الاسترداد", en: "How it works" },
         paragraphs: [
           {
-            ar: "١. افتح صفحة الطلب من «مشترياتي» واضغط «فتح شكوى»، واكتب المشكلة وارفق صورة لو تقدر.",
+            ar: "1. افتح صفحة الطلب من «مشترياتي» واضغط «فتح شكوى»، واكتب المشكلة وارفق صورة لو تقدر.",
             en: "1. Open the order from \"My purchases\", choose \"Open a dispute\", describe the problem and attach a screenshot if you can.",
           },
           {
-            ar: "٢. التاجر بيتواصل معاك في شات الطلب، ويقدر يصلّح المشكلة أو يبدّل المنتج أو يرجّعلك المبلغ كله أو جزء منه.",
+            ar: "2. التاجر بيتواصل معاك في شات الطلب، ويقدر يصلّح المشكلة أو يبدّل المنتج أو يرجّعلك المبلغ كله أو جزء منه.",
             en: "2. The seller talks to you in the order chat and can fix the problem, replace the product, or refund all or part of the price.",
           },
           {
-            ar: "٣. لو مفيش اتفاق، الإدارة بتراجع الشات والأدلة وتحكم. لو الحكم لصالحك الفلوس بترجعلك بنفس طريقة الدفع أو بتحويل يدوي.",
+            ar: "3. لو مفيش اتفاق، الإدارة بتراجع الشات والأدلة وتحكم. لو الحكم لصالحك الفلوس بترجعلك بنفس طريقة الدفع أو بتحويل يدوي.",
             en: "3. If you do not agree, we review the chat and evidence and decide. If we rule in your favour, the money is returned by the same payment method or by manual transfer.",
           },
         ],
