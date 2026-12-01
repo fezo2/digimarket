@@ -1,3 +1,4 @@
+import { AutoScrollRow } from "./auto-scroll-row";
 import Link from "next/link";
 import { i18n } from "@/lib/prefs";
 import { ProductCard, type ProductCardData } from "./product-card";
@@ -36,13 +37,13 @@ export function ProductGrid({ products, dense }: { products: ProductCardData[]; 
 // One row that scrolls sideways on small screens instead of wrapping.
 export function ProductScroller({ products }: { products: ProductCardData[] }) {
   return (
-    <div className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1">
+    <AutoScrollRow>
       {products.map((p) => (
-        <div key={p.slug} className="w-40 shrink-0 snap-start sm:w-48 lg:w-52">
+        <div key={p.slug} className="w-40 shrink-0 sm:w-48 lg:w-52">
           <ProductCard product={p} />
         </div>
       ))}
-    </div>
+    </AutoScrollRow>
   );
 }
 
