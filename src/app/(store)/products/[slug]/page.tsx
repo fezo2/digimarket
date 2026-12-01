@@ -16,7 +16,8 @@ import { takesCards } from "@/lib/payments/config";
 import { releaseExpiredOrders } from "@/lib/orders";
 import { SELLER_TIERS } from "@/lib/config";
 import type { Metadata } from "next";
-import { absolute, absoluteUrl, describe, jsonLd, localized } from "@/lib/seo";
+import { absolute, absoluteUrl, describe, jsonLd, localized, productBrand } from "@/lib/seo";
+import { productFaq } from "@/lib/product-faq";
 import { getCurrentUser } from "@/lib/auth";
 import { affiliateSettings, trackAffiliateClick } from "@/lib/affiliate";
 import { affiliateCommission, affiliateRateFor } from "@/lib/affiliate-rules";
@@ -63,7 +64,7 @@ export default async function ProductPage({
   params,
   searchParams,
 }: Props) {
-  const { t, cat, num, money } = await i18n();
+  const { t, cat, num, money, lang } = await i18n();
   const { slug } = await params;
   await releaseExpiredOrders();
   const product = await db.product.findUnique({
@@ -101,6 +102,20 @@ export default async function ProductPage({
 
   const url = absolute(`/products/${encodeURIComponent(product.slug)}`);
   const reviewCount = product.positiveReviews + product.negativeReviews;
+  const faq = productFaq(
+    {
+      title: product.title,
+      deliveryType: product.deliveryType,
+      storeName: product.seller.storeName,
+      holdDays: product.seller.holdDays ?? SELLER_TIERS[product.seller.type].holdDays,
+      takesCards: takesCards(),
+    },
+    lang,
+  );
+  const brand = productBrand(product.category.slug, product.title);
+  // Prices are re-checked on every visit; a year ahead tells search engines
+  // the offer is current without promising a fixed price.
+  const priceValidUntil = new Date(Date.now() + 365 * 86400000).toISOString().slice(0, 10);
   const structured = [
     {
       "@context": "https://schema.org",
@@ -111,15 +126,36 @@ export default async function ProductPage({
       image: product.imageUrl ? absoluteUrl(product.imageUrl) : undefined,
       sku: product.id,
       category: product.category.nameAr,
+      brand: brand ? { "@type": "Brand", name: brand } : undefined,
       offers: {
         "@type": "Offer",
         url,
         priceCurrency: "EGP",
         price: (product.price / 100).toFixed(2),
+        priceValidUntil,
+        itemCondition: "https://schema.org/NewCondition",
         availability: inStock
           ? "https://schema.org/InStock"
           : "https://schema.org/OutOfStock",
         seller: { "@type": "Organization", name: product.seller.storeName },
+        // Digital delivery: nothing ships, it arrives on the order page.
+        shippingDetails: {
+          "@type": "OfferShippingDetails",
+          shippingRate: { "@type": "MonetaryAmount", value: 0, currency: "EGP" },
+          shippingDestination: { "@type": "DefinedRegion", addressCountry: "EG" },
+          deliveryTime: {
+            "@type": "ShippingDeliveryTime",
+            handlingTime: { "@type": "QuantitativeValue", minValue: 0, maxValue: 0, unitCode: "DAY" },
+            transitTime: { "@type": "QuantitativeValue", minValue: 0, maxValue: 0, unitCode: "DAY" },
+          },
+        },
+        // Delivered codes cannot be returned; refunds go through disputes.
+        hasMerchantReturnPolicy: {
+          "@type": "MerchantReturnPolicy",
+          applicableCountry: "EG",
+          returnPolicyCategory: "https://schema.org/MerchantReturnNotPermitted",
+          url: absolute("/pages/refunds"),
+        },
       },
       // Thumbs up/down mapped onto a 1–5 scale, only once there are reviews.
       aggregateRating:
@@ -146,6 +182,15 @@ export default async function ProductPage({
         },
         { "@type": "ListItem", position: 3, name: product.title, item: url },
       ],
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: faq.map((f) => ({
+        "@type": "Question",
+        name: f.q,
+        acceptedAnswer: { "@type": "Answer", text: f.a },
+      })),
     },
   ];
 
@@ -354,6 +399,20 @@ export default async function ProductPage({
                     {line}
                   </p>
                 ))}
+            </div>
+          </section>
+          <section id="faq" className="card scroll-mt-24 p-5 sm:p-6">
+            <h2 className="mb-2 text-lg font-extrabold">{t("أسئلة شائعة")}</h2>
+            <div className="divide-y divide-slate-100">
+              {faq.map((f) => (
+                <details key={f.q} className="group py-3">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-semibold">
+                    {f.q}
+                    <Icon name="chevron" className="h-4 w-4 shrink-0 rotate-90 text-slate-400 transition group-open:-rotate-90" />
+                  </summary>
+                  <p className="mt-2 leading-7 text-slate-600">{f.a}</p>
+                </details>
+              ))}
             </div>
           </section>
           <section id="reviews" className="card scroll-mt-24 p-5 sm:p-6">
