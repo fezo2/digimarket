@@ -11,7 +11,7 @@ import { CategoryThumb } from "@/components/category-thumb";
 import { siteHref } from "@/lib/sites";
 import type { Metadata } from "next";
 import { absolute, describe, jsonLd, localized } from "@/lib/seo";
-import { takesCards } from "@/lib/payments/config";
+import { PAY_LINE, paymentKind } from "@/lib/payments/config";
 import { pageParam, paginate } from "@/lib/pagination";
 import { Pager } from "@/components/pager";
 
@@ -51,7 +51,7 @@ export async function generateMetadata({
       sub: sub ? `: ${sub}` : "",
     }) +
       " " +
-      (takesCards() ? t("ادفع بالكارت أو المحفظة الإلكترونية.") : t("ادفع بإنستاباي أو المحفظة.")),
+      (t(PAY_LINE[paymentKind()])),
   );
   const base = `/categories/${encodeURIComponent(category.slug)}`;
   // Each page of the listing is its own canonical URL (Google no longer reads

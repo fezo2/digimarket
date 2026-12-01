@@ -327,8 +327,8 @@ export const FAQS: Faq[] = [
   {
     q: { ar: "بدفع إزاي؟", en: "How do I pay?" },
     a: {
-      ar: "بالطرق اللي بتظهرلك في صفحة الدفع: كارت بنكي (فيزا، ماستركارد، ميزة) أو محفظة إلكترونية، وطلبك بيتأكد تلقائي أول ما الدفع ينجح. ولو صفحة الدفع طلبت تحويل إنستاباي أو محفظة، حوّل واكتب رقم العملية، وطلبك بيتأكد أول ما التحويل يتراجع.",
-      en: "With the methods shown on the payment page: a bank card (Visa, Mastercard, Meeza) or a mobile wallet, and your order is confirmed automatically once the payment goes through. If the page asks for an InstaPay or wallet transfer instead, transfer and enter the transaction reference; your order is confirmed as soon as the transfer is checked.",
+      ar: "بالطرق اللي بتظهرلك في صفحة الدفع، زي محفظة الموبايل، وطلبك بيتأكد تلقائي أول ما الدفع ينجح. ولو صفحة الدفع طلبت تحويل إنستاباي أو محفظة، حوّل واكتب رقم العملية، وطلبك بيتأكد أول ما التحويل يتراجع.",
+      en: "With the methods shown on the payment page, such as a mobile wallet, and your order is confirmed automatically once the payment goes through. If the page asks for an InstaPay or wallet transfer instead, transfer and enter the transaction reference; your order is confirmed as soon as the transfer is checked.",
     },
   },
   {

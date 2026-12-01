@@ -3,7 +3,7 @@ import Link from "next/link";
 import { SITE_NAME, SITE_NAME_EN } from "@/lib/config";
 import { siteHref } from "@/lib/sites";
 import { storeCategories } from "@/lib/storefront";
-import { checkoutMethods, manualConfig } from "@/lib/payments/config";
+import { checkoutMethods, manualConfig, paymentKind } from "@/lib/payments/config";
 
 // The ways to pay that checkout offers right now, as short labels.
 // Never throws: the footer is on every page, including ones prerendered at
@@ -16,8 +16,10 @@ function paymentMethodLabels() {
   } catch {
     return labels;
   }
-  if (methods.includes("kashier") || methods.includes("paymob"))
-    labels.push("فيزا", "ماستركارد", "ميزة", "المحافظ الإلكترونية");
+  if (methods.includes("kashier") || methods.includes("paymob")) {
+    if (paymentKind() === "cards") labels.push("فيزا", "ماستركارد", "ميزة");
+    labels.push("المحافظ الإلكترونية");
+  }
   if (methods.includes("manual")) {
     try {
       const manual = manualConfig();

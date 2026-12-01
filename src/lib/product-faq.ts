@@ -1,5 +1,6 @@
 import type { DeliveryType } from "@prisma/client";
 import type { Lang } from "@/content/policies";
+import type { PaymentKind } from "@/lib/payments/config";
 
 // Short questions and answers shown under every product and sent as
 // FAQPage structured data. Search engines and AI assistants quote this kind
@@ -11,7 +12,7 @@ type ProductFacts = {
   deliveryType: DeliveryType;
   storeName: string;
   holdDays: number;
-  takesCards: boolean;
+  payment: PaymentKind;
 };
 
 const DELIVERY: Record<DeliveryType, Record<Lang, string>> = {
@@ -35,10 +36,14 @@ const DELIVERY: Record<DeliveryType, Record<Lang, string>> = {
 
 export function productFaq(p: ProductFacts, lang: Lang) {
   const ar = lang === "ar";
-  const pay = p.takesCards
+  const pay = p.payment === "cards"
     ? ar
       ? "بكارت بنكي (فيزا، ماستركارد، ميزة) أو محفظة إلكترونية، والطلب بيتأكد تلقائي."
       : "With a bank card (Visa, Mastercard, Meeza) or a mobile wallet; the order is confirmed automatically."
+    : p.payment === "wallets"
+    ? ar
+      ? "بمحفظة الموبايل (زي فودافون كاش) من صفحة الدفع، والطلب بيتأكد تلقائي أول ما الدفع ينجح."
+      : "With a mobile wallet (such as Vodafone Cash) on the payment page; the order is confirmed automatically once the payment goes through."
     : ar
       ? "بتحويل إنستاباي أو محفظة إلكترونية بالجنيه المصري، وبتكتب رقم العملية والطلب بيتأكد أول ما التحويل يتراجع."
       : "By InstaPay or mobile-wallet transfer in Egyptian pounds; enter the transaction reference and the order is confirmed once it is checked.";

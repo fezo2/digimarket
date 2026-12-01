@@ -12,7 +12,7 @@ import { db } from "@/lib/db";
 import { BuyBox } from "@/components/product-pricing";
 import { MobileBuyBar } from "@/components/mobile-buy-bar";
 import { ViewTracker } from "@/components/view-tracker";
-import { takesCards } from "@/lib/payments/config";
+import { PAY_LINE, paymentKind } from "@/lib/payments/config";
 import { releaseExpiredOrders } from "@/lib/orders";
 import { SELLER_TIERS } from "@/lib/config";
 import type { Metadata } from "next";
@@ -109,7 +109,7 @@ export default async function ProductPage({
       deliveryType: product.deliveryType,
       storeName: product.seller.storeName,
       holdDays: product.seller.holdDays ?? SELLER_TIERS[product.seller.type].holdDays,
-      takesCards: takesCards(),
+      payment: paymentKind(),
     },
     lang,
   );
@@ -284,7 +284,7 @@ export default async function ProductPage({
               </li>
               <li className="flex items-start gap-3">
                 <Icon name="card" className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" />
-                <span>{takesCards() ? t("ادفع بالكارت أو المحفظة الإلكترونية.") : t("ادفع بإنستاباي أو المحفظة.")}</span>
+                <span>{t(PAY_LINE[paymentKind()])}</span>
               </li>
             </ul>
           </div>

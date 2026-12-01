@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { listedProduct } from "@/lib/catalog";
 import { catalogCache, storeCategories } from "@/lib/storefront";
 import { SITE_NAME, SITE_NAME_EN } from "@/lib/config";
+import { paymentKind } from "@/lib/payments/config";
 import { absolute, describe } from "@/lib/seo";
 import { FAQS, POLICY_PAGES } from "@/content/policies";
 
@@ -38,7 +39,7 @@ export async function GET() {
     "",
     "Egyptian marketplace for digital products: AI and streaming subscriptions, software license keys, gift cards and game top-ups.",
     "Every seller passes identity verification (KYC) before selling. Delivery is instant and automatic after payment.",
-    "Prices are in Egyptian pounds (EGP). Payment by InstaPay, mobile wallets or card. Buyers can open a dispute if an item does not work.",
+    `Prices are in Egyptian pounds (EGP). Payment by ${paymentKind() === "cards" ? "card, mobile wallet or InstaPay" : "mobile wallet or InstaPay"}. Buyers can open a dispute if an item does not work.`,
     `Arabic is the default language; add ?lang=en to any page for English.`,
     "",
     "## Categories",

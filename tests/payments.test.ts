@@ -111,7 +111,7 @@ import {
   verifyKashierRedirect,
   verifyKashierWebhook,
 } from "../src/lib/payments/kashier";
-import { kashierConfig, takesCards } from "../src/lib/payments/config";
+import { kashierConfig, kashierMethods, paymentKind } from "../src/lib/payments/config";
 
 test("Kashier order hash matches the documented vector", () => {
   assert.equal(
@@ -211,8 +211,12 @@ test("Kashier config requires a merchant ID, both keys and a valid mode", () => 
   assert.throws(() =>
     kashierConfig({ ...env, NODE_ENV: "production", APP_URL: "http://digiegy.test" }),
   );
-  assert.equal(takesCards({ NODE_ENV: "test", PAYMENT_PROVIDER: "kashier" }), true);
-  assert.equal(takesCards({ NODE_ENV: "test", PAYMENT_PROVIDER: "manual" }), false);
+  assert.equal(paymentKind({ NODE_ENV: "test", PAYMENT_PROVIDER: "kashier" }), "wallets");
+  assert.equal(paymentKind({ NODE_ENV: "test", PAYMENT_PROVIDER: "kashier", KASHIER_METHODS: "card,wallet" }), "cards");
+  assert.equal(paymentKind({ NODE_ENV: "test", PAYMENT_PROVIDER: "manual" }), "manual");
+  assert.deepEqual(kashierMethods({ NODE_ENV: "test" }), ["wallet"]);
+  assert.deepEqual(kashierMethods({ NODE_ENV: "test", KASHIER_METHODS: " Card , wallet,card,bogus" }), ["card", "wallet"]);
+  assert.deepEqual(kashierMethods({ NODE_ENV: "test", KASHIER_METHODS: "bogus" }), ["wallet"]);
 });
 
 const kashierEnv = {

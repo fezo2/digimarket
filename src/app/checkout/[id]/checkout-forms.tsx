@@ -5,7 +5,9 @@ import { useRouter } from "next/navigation";
 import { cancelOrder, changeCoupon, payNow } from "./actions";
 
 const METHOD_LABELS: Record<string, { title: string; hint: string }> = {
-  kashier: { title: "ادفع بالكارت أو المحفظة", hint: "فيزا، ماستركارد، ميزة أو محفظة موبايل. الكود بيوصلك فورًا." },
+  kashier: { title: "ادفع بمحفظة الموبايل", hint: "فودافون كاش وباقي محافظ الموبايل. الكود بيوصلك فورًا." },
+  // Kashier once the account takes cards too (KASHIER_METHODS=card,wallet).
+  kashierCards: { title: "ادفع بالكارت أو المحفظة", hint: "فيزا، ماستركارد، ميزة أو محفظة موبايل. الكود بيوصلك فورًا." },
   manual: { title: "تحويل إنستاباي أو محفظة", hint: "بتحوّل بنفسك والإدارة بتأكد التحويل قبل التسليم." },
 };
 
@@ -14,14 +16,18 @@ export function CheckoutForms({
   coupon,
   locked,
   methods = [],
+  kashierCards = false,
 }: {
   id: string;
   coupon: string;
   locked: boolean;
   // Two or more means the buyer picks; one (or none) keeps the single button.
   methods?: string[];
+  // Kashier's page takes cards too, not only mobile wallets.
+  kashierCards?: boolean;
 }) {
   const { t } = useI18n();
+  const label = (m: string) => METHOD_LABELS[m === "kashier" && kashierCards ? "kashierCards" : m];
   const [couponState, couponAction, couponPending] = useActionState(
     changeCoupon.bind(null, id),
     undefined,
@@ -72,8 +78,8 @@ export function CheckoutForms({
               className={`${i === 0 ? "btn-primary" : "btn-outline"} flex w-full flex-col items-center gap-0.5 py-3`}
               disabled={couponPending || paymentPending}
             >
-              <span>{paymentPending ? t("بنجهّز الدفع…") : t(METHOD_LABELS[m]?.title ?? "ادفع دلوقتي")}</span>
-              {METHOD_LABELS[m] && <span className="text-xs font-normal opacity-80">{t(METHOD_LABELS[m].hint)}</span>}
+              <span>{paymentPending ? t("بنجهّز الدفع…") : t(label(m)?.title ?? "ادفع دلوقتي")}</span>
+              {label(m) && <span className="text-xs font-normal opacity-80">{t(label(m)!.hint)}</span>}
             </button>
           ))
         ) : (

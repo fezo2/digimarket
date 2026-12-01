@@ -51,9 +51,33 @@ export function paymentConfig(env: NodeJS.ProcessEnv = process.env) {
   } as const;
 }
 
-// Card gateways take cards and wallets online; manual payments are transfers.
-export function takesCards(env: NodeJS.ProcessEnv = process.env) {
-  return env.PAYMENT_PROVIDER === "kashier" || env.PAYMENT_PROVIDER === "paymob";
+// What Kashier may offer on its payment page. Kashier approved this account
+// for mobile wallets only, so the default is "wallet"; set
+// KASHIER_METHODS=card,wallet once cards are enabled on the account.
+export type GatewayMethod = "card" | "wallet";
+export function kashierMethods(env: NodeJS.ProcessEnv = process.env): GatewayMethod[] {
+  const list = (env.KASHIER_METHODS ?? "wallet")
+    .split(",")
+    .map((m) => m.trim().toLowerCase())
+    .filter((m): m is GatewayMethod => m === "card" || m === "wallet");
+  return list.length ? [...new Set(list)] : ["wallet"];
+}
+
+// How buyers pay online right now, for the words shown across the store:
+// "cards" (cards and wallets), "wallets" (mobile wallets only) or "manual"
+// (InstaPay / wallet transfers checked by an admin).
+export type PaymentKind = "cards" | "wallets" | "manual";
+// One short line on how to pay, in Arabic (pass it through t()).
+export const PAY_LINE: Record<PaymentKind, string> = {
+  cards: "ادفع بالكارت أو المحفظة الإلكترونية.",
+  wallets: "ادفع بمحفظة الموبايل، والكود بيوصلك فورًا.",
+  manual: "ادفع بإنستاباي أو المحفظة.",
+};
+export function paymentKind(env: NodeJS.ProcessEnv = process.env): PaymentKind {
+  if (env.PAYMENT_PROVIDER === "paymob") return "cards";
+  if (env.PAYMENT_PROVIDER === "kashier")
+    return kashierMethods(env).includes("card") ? "cards" : "wallets";
+  return "manual";
 }
 
 export type PaymentMethod = "test" | "paymob" | "manual" | "kashier";

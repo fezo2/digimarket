@@ -2,7 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { db } from "../db";
 import { OrderError } from "../orders";
-import { checkoutMethods, kashierConfig, paymentConfig, type PaymentMethod } from "./config";
+import { checkoutMethods, kashierConfig, kashierMethods, paymentConfig, type PaymentMethod } from "./config";
 import { kashierAmount, kashierApiHost } from "./kashier";
 
 export interface PaymentProvider {
@@ -232,7 +232,7 @@ function kashierProvider(
               display: "ar",
               expireAt: current.expiresAt.toISOString(),
               maxFailureAttempts: 3,
-              allowedMethods: "card,wallet",
+              allowedMethods: kashierMethods().join(","),
               merchantRedirect: `${config.appUrl}/api/payments/kashier/return`,
               failureRedirect: true,
               serverWebhook: `${config.appUrl}/api/payments/kashier/webhook`,

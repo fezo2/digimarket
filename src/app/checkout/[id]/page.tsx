@@ -6,7 +6,7 @@ import { db } from "@/lib/db";
 import { releaseExpiredOrders } from "@/lib/orders";
 import { readOrderSnapshot } from "@/lib/order-snapshot";
 import { quote } from "@/lib/pricing";
-import { checkoutMethods, kashierPreview } from "@/lib/payments/config";
+import { checkoutMethods, kashierMethods, kashierPreview } from "@/lib/payments/config";
 import { CancelOrderButton, CheckoutForms, Countdown } from "./checkout-forms";
 
 export default async function Checkout({
@@ -100,6 +100,7 @@ export default async function Checkout({
               ? [order.paymentProvider]
               : checkoutMethods(process.env, kashierPreview(user))
           }
+          kashierCards={kashierMethods().includes("card")}
         />
         <CancelOrderButton id={id} />
       </div>
