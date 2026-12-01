@@ -987,6 +987,7 @@ export const en: Record<string, string> = {
   // Storefront redesign
   "تسليم فوري بعد الدفع": "Instant delivery after payment",
   "تصفّح الأكثر مبيعاً": "Browse best sellers",
+  "أسئلة شائعة": "Frequently asked questions",
   "الكتالوج": "Catalog",
   "كل المنتجات": "All products",
   "متجري": "My store",

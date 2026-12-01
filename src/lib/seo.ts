@@ -43,3 +43,29 @@ export function describe(text: string, max = 155) {
 export function jsonLd(data: unknown) {
   return JSON.stringify(data).replace(/</g, "\\u003c");
 }
+
+// Subcategories that are one brand, for Product.brand in structured data.
+const BRAND_BY_CATEGORY: Record<string, string> = {
+  "steam-games": "Steam", "steam-wallet": "Steam", "steam-accounts": "Steam",
+  "playstation-games": "PlayStation", "psn-cards": "PlayStation", "playstation-accounts": "PlayStation", "ps-plus": "PlayStation",
+  "xbox-games": "Xbox", "xbox-cards": "Xbox", "xbox-game-pass": "Xbox",
+  "nintendo-games": "Nintendo", "nintendo-eshop": "Nintendo", "epic-games": "Epic Games", "ea-app-games": "EA",
+  "ubisoft-games": "Ubisoft", "battle-net-games": "Battle.net", "itunes-cards": "Apple", "google-play-cards": "Google Play",
+  "razer-gold": "Razer Gold", "roblox-cards": "Roblox", "amazon-cards": "Amazon", "pubg-uc": "PUBG Mobile",
+  "free-fire-diamonds": "Free Fire", "fortnite-vbucks": "Fortnite", "fortnite-accounts": "Fortnite", "valorant-points": "Valorant",
+  "cod-points": "Call of Duty", "genshin-crystals": "Genshin Impact", "fc-points": "EA FC",
+  chatgpt: "ChatGPT", gemini: "Gemini", "claude-ai": "Claude", midjourney: "Midjourney", perplexity: "Perplexity", copilot: "Copilot",
+  windows: "Windows", "microsoft-office": "Microsoft Office", adobe: "Adobe", canva: "Canva", capcut: "CapCut",
+  netflix: "Netflix", shahid: "Shahid", spotify: "Spotify", anghami: "Anghami", "youtube-premium": "YouTube",
+  "disney-plus": "Disney+", "prime-video": "Prime Video", "osn-plus": "OSN+", "telegram-premium": "Telegram",
+  "telegram-stars": "Telegram", "discord-nitro": "Discord", "tiktok-coins": "TikTok", "snapchat-plus": "Snapchat",
+  "x-premium": "X", coursera: "Coursera", udemy: "Udemy", "linkedin-learning": "LinkedIn Learning",
+  nordvpn: "NordVPN", expressvpn: "ExpressVPN", surfshark: "Surfshark", "proton-vpn": "Proton VPN",
+};
+
+// The product's brand, only when its category is a brand and the title
+// names it too (a product filed in the wrong subcategory gets none).
+export function productBrand(categorySlug: string, title: string) {
+  const brand = BRAND_BY_CATEGORY[categorySlug];
+  return brand && title.toLowerCase().includes(brand.toLowerCase()) ? brand : undefined;
+}
