@@ -61,7 +61,7 @@ test("seller tools against PostgreSQL", async (t) => {
       );
       await assert.rejects(
         tools.changePassword(buyer.id, { current: "old-password", next: "short" }),
-        /١٠/,
+        /10/,
       );
       const fresh = await tools.changePassword(buyer.id, {
         current: "old-password",
@@ -188,7 +188,7 @@ test("seller tools against PostgreSQL", async (t) => {
       const { applyCoupon } = await import("../../src/lib/orders");
       const code = `save-${key.slice(0, 8)}`;
       const form = { code, kind: "percent" as const, value: "20", minTotal: "", usageLimit: "", expires: "" };
-      await assert.rejects(promo.createPromo(seller.id, { ...form, value: "95" }), /٩٠/);
+      await assert.rejects(promo.createPromo(seller.id, { ...form, value: "95" }), /90/);
       await assert.rejects(promo.createPromo(seller.id, { ...form, code: "a b" }), /حرف/);
       await assert.rejects(promo.createPromo(seller.id, { ...form, expires: "2000-01-01" }), /المستقبل/);
       const created = await promo.createPromo(seller.id, form);

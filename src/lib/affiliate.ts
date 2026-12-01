@@ -244,7 +244,7 @@ export async function requestAffiliatePayout(userId: string, amount: number) {
     if (!affiliate.payoutMethod || !affiliate.payoutAccount || !affiliate.payoutHolderName || !affiliate.payoutUpdatedAt)
       throw new AffiliateError("احفظ بيانات استلام الأرباح الأول");
     if (payoutUnlockAt(affiliate.payoutUpdatedAt) > new Date())
-      throw new AffiliateError("السحب مقفول لمدة ٢٤ ساعة بعد تغيير بيانات الحساب");
+      throw new AffiliateError("السحب مقفول لمدة 24 ساعة بعد تغيير بيانات الحساب");
     if (await tx.affiliatePayout.findFirst({ where: { affiliateId: affiliate.id, status: "REQUESTED" } }))
       throw new AffiliateError("عندك طلب سحب قيد المراجعة بالفعل");
     const payout = await tx.affiliatePayout.create({

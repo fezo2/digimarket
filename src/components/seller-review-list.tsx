@@ -1,3 +1,4 @@
+import { ReviewMark } from "@/components/review-mark";
 import { i18n } from "@/lib/prefs";
 import Link from "next/link";
 import { db } from "@/lib/db";
@@ -40,7 +41,7 @@ export async function SellerReviewList({
           >
             {r.orderItem.title}
           </Link>
-          <p>{r.positive ? "👍" : "👎"}</p>
+          <p><ReviewMark positive={r.positive} /></p>
           <p className="whitespace-pre-wrap">{r.comment}</p>
           <p className="whitespace-pre-wrap">{r.sellerReply}</p>
           {!r.sellerReplyAt && !r.sellerReply && (

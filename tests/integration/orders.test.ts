@@ -191,7 +191,7 @@ test("checkout transactions and payment security against PostgreSQL", async (t) 
               (r) => r.status === "rejected",
             ) as PromiseRejectedResult
           ).reason.message,
-          /٣ طلبات/,
+          /3 طلبات/,
         );
         assert.equal(
           await db.order.count({

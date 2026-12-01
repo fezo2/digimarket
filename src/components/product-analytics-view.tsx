@@ -185,7 +185,7 @@ export async function ProductAnalyticsView({
       {!productId && (
         <Panel className="space-y-4">
           <div>
-            <h2 className="text-lg font-bold">{t("المنتجات الرائجة 🔥")}</h2>
+            <h2 className="text-lg font-bold">{t("المنتجات الرائجة")}</h2>
             <p className="text-sm text-slate-500">
               {t("الأكثر زيارة في الفترة، والتغيير مقارنة بالفترة اللي قبلها")}
             </p>

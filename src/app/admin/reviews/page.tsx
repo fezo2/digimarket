@@ -1,3 +1,4 @@
+import { ReviewMark } from "@/components/review-mark";
 import { paginate } from "@/lib/pagination";
 import { Pager } from "@/components/pager";
 import { i18n } from "@/lib/prefs";
@@ -75,7 +76,7 @@ export default async function Page({
         <section key={r.id} className="card space-y-3 p-5">
           <div className="flex flex-wrap items-center gap-3">
             <h2 className="font-bold">
-              {r.positive ? "👍" : "👎"} {r.product.title}
+              <ReviewMark positive={r.positive} /> {r.product.title}
             </h2>
             <Link className="text-sm text-brand-600" href={`/admin/sellers/${r.seller.id}`}>
               {r.seller.storeName}

@@ -39,7 +39,7 @@ export default async function Page({
       <h1 className="text-xl font-bold">{t("أكّد إيميلك")}</h1>
       <p className="text-sm text-slate-600">
         {t("بعتنا لينك التأكيد على")} <span dir="ltr" className="font-semibold">{user.email}</span>.{" "}
-        {t("افتحه عشان تقدر تشتري أو تفتح متجر. اللينك شغال ٢٤ ساعة.")}
+        {t("افتحه عشان تقدر تشتري أو تفتح متجر. اللينك شغال 24 ساعة.")}
       </p>
       <p className="text-xs text-slate-500">{t("ماوصلكش؟ بص في فولدر الـ Spam أو اطلب لينك جديد.")}</p>
       <ActionForm action={resendVerification} button={t("ابعت لينك جديد")} />

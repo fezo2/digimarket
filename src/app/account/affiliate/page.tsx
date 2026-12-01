@@ -143,7 +143,7 @@ export default async function AffiliatePage() {
       <div className="grid gap-6 md:grid-cols-2">
         <section className="card space-y-4 p-5">
           <h2 className="font-bold">{t("بيانات استلام الأرباح")}</h2>
-          <p className="text-sm text-slate-600">{t("تغيير البيانات بيقفل السحب ٢٤ ساعة.")}</p>
+          <p className="text-sm text-slate-600">{t("تغيير البيانات بيقفل السحب 24 ساعة.")}</p>
           <ActionForm action={saveAccount} button={t("احفظ بيانات الحساب")}>
             <label className="label">
               {t("طريقة السحب")}
@@ -158,7 +158,7 @@ export default async function AffiliatePage() {
               <input className="input" name="account" dir="ltr" required maxLength={100} defaultValue={affiliate.payoutAccount ?? ""} />
             </label>
             <p className="text-xs text-slate-500">
-              {t("InstaPay: name@instapay أو موبايل مصري · المحفظة: موبايل مصري · البنك: EG وبعدها ٢٧ رقم.")}
+              {t("InstaPay: name@instapay أو موبايل مصري · المحفظة: موبايل مصري · البنك: EG وبعدها 27 رقم.")}
             </p>
             <label className="label">
               {t("اسم صاحب الحساب")}

@@ -20,8 +20,8 @@ export default async function Page() {
       <section className="card space-y-3 p-6 sm:p-8">
         <h1 className="text-2xl font-bold">{t("أكّد إيميلك")}</h1>
         <p className="text-sm text-slate-600">
-          {t("بعتنا كود من ٦ أرقام على")} <span dir="ltr" className="font-semibold">{pending.email}</span>.{" "}
-          {t("اكتبه هنا عشان نعمل حسابك. الكود شغال ١٥ دقيقة.")}
+          {t("بعتنا كود من 6 أرقام على")} <span dir="ltr" className="font-semibold">{pending.email}</span>.{" "}
+          {t("اكتبه هنا عشان نعمل حسابك. الكود شغال 15 دقيقة.")}
         </p>
         <ActionForm action={confirmSignupCode} button={t("تأكيد وإنشاء الحساب")}>
           <label className="label" htmlFor="code">{t("الكود")}</label>

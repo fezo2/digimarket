@@ -31,12 +31,12 @@ export function Panel({ children, className = "" }: { children: React.ReactNode;
 
 const LABELS: Record<PeriodKey, string> = {
   all: "كل الوقت",
-  "24h": "آخر ٢٤ ساعة",
+  "24h": "آخر 24 ساعة",
   today: "النهارده",
   yesterday: "امبارح",
-  "7d": "٧ أيام",
-  "30d": "٣٠ يوم",
-  "6m": "٦ شهور",
+  "7d": "7 أيام",
+  "30d": "30 يوم",
+  "6m": "6 شهور",
   range: "حسب التاريخ",
 };
 

@@ -31,7 +31,7 @@ export function TelegramForm({ linked }: { linked: boolean }) {
           target="_blank"
           rel="noopener noreferrer"
         >
-          {t("افتح البوت واضغط Start خلال ١٥ دقيقة")}
+          {t("افتح البوت واضغط Start خلال 15 دقيقة")}
         </a>
       )}
       {state.error && <p role="alert">{t(state.error)}</p>}

@@ -10,6 +10,8 @@ import { storeCategories } from "@/lib/storefront";
 import { CatalogMenu } from "./catalog-menu";
 import { Icon, type IconName } from "./icons";
 import { CategoryThumb } from "./category-thumb";
+import { HeaderSearchInput } from "./header-search-input";
+import { Suspense } from "react";
 import { MobileTabBar } from "./mobile-tab-bar";
 import { readCart } from "@/lib/cart";
 
@@ -67,13 +69,9 @@ export async function Header() {
 
         <form action="/search" role="search" className="order-last flex w-full md:order-none md:w-auto md:flex-1">
           <div className="flex h-11 w-full overflow-hidden rounded-xl bg-white/10 ring-1 ring-white/15 focus-within:ring-2 focus-within:ring-yellow-400">
-            <input
-              name="q"
-              type="search"
-              aria-label={t("بحث")}
-              placeholder={t("ابحث عن اشتراك، برنامج، أو متجر…")}
-              className="min-w-0 flex-1 bg-transparent px-3 text-sm text-white outline-none placeholder:text-white/60"
-            />
+            <Suspense>
+              <HeaderSearchInput label={t("بحث")} placeholder={t("ابحث عن اشتراك، برنامج، أو متجر…")} />
+            </Suspense>
             <button className="flex items-center gap-1 bg-yellow-400 px-4 text-sm font-bold text-brand-950 hover:bg-yellow-300">
               <Icon name="search" />
               <span className="hidden lg:inline">{t("بحث")}</span>

@@ -86,7 +86,7 @@ export default async function AdminHome() {
     [t("طلبات سحب"), payouts, "/admin/payouts"],
     [t("شكاوى مفتوحة"), disputes, "/admin/disputes"],
     [t("طلبات مدفوعة محتاجة مراجعة"), reviewOrders, "/admin/orders?review=1"],
-    [t("رسائل فيها وسائل تواصل (٧ أيام)"), flagged, "/admin/messages"],
+    [t("رسائل فيها وسائل تواصل (7 أيام)"), flagged, "/admin/messages"],
     [t("متاجر البيع فيها موقوف"), suspendedSellers, "/admin/sellers?filter=suspended"],
   ] as const;
 
@@ -129,8 +129,8 @@ export default async function AdminHome() {
           {(
             [
               [t("النهارده"), today],
-              [t("آخر ٧ أيام"), week],
-              [t("آخر ٣٠ يوم"), month],
+              [t("آخر 7 أيام"), week],
+              [t("آخر 30 يوم"), month],
             ] as const
           ).map(([label, s]) => (
             <div key={label} className="card p-4">
@@ -144,7 +144,7 @@ export default async function AdminHome() {
           ))}
         </div>
         <div className="card p-4">
-          <p className="mb-3 text-sm text-slate-500">{t("مبيعات آخر ١٤ يوم")}</p>
+          <p className="mb-3 text-sm text-slate-500">{t("مبيعات آخر 14 يوم")}</p>
           <div className="flex h-40 items-end gap-1" dir="ltr">
             {days.map(({ d, total }) => (
               <div

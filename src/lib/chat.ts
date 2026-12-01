@@ -92,7 +92,7 @@ export async function saveChatImage(
     file.size > 5 * 1024 * 1024 ||
     !["image/jpeg", "image/png", "image/webp"].includes(file.type)
   )
-    throw new UploadError("الصورة لازم JPG أو PNG أو WEBP وبحد أقصى ٥ ميجا");
+    throw new UploadError("الصورة لازم JPG أو PNG أو WEBP وبحد أقصى 5 ميجا");
   const bytes = new Uint8Array(await file.arrayBuffer());
   const valid =
     file.type === "image/jpeg"
@@ -133,7 +133,7 @@ export async function sendMessage(
         })) >= 20
       )
         throw new CommunityError(
-          "استنى شوية، الحد الأقصى ٢٠ رسالة كل ١٠ دقايق",
+          "استنى شوية، الحد الأقصى 20 رسالة كل 10 دقايق",
         );
       const masked = access.admin
         ? { body: value, flagged: false }

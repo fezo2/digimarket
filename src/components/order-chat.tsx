@@ -69,7 +69,7 @@ export async function OrderChat({
             <textarea className="input" name="body" required maxLength={2000} />
           </label>
           <label className="label">
-            {t("صورة اختيارية (٥ ميجا)")}
+            {t("صورة اختيارية (5 ميجا)")}
             <input
               className="input"
               type="file"

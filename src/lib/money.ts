@@ -1,6 +1,6 @@
 // All amounts are integer piasters (1 EGP = 100 piasters).
 
-const formatter = new Intl.NumberFormat("ar-EG", {
+const formatter = new Intl.NumberFormat("ar-EG-u-nu-latn", {
   minimumFractionDigits: 0,
   maximumFractionDigits: 2,
 });

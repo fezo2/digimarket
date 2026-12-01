@@ -168,7 +168,7 @@ export async function createOrder(input: z.input<typeof orderInput>) {
       );
     if ((await tx.order.count({ where: pending })) >= 3)
       throw new OrderError(
-        "مسموح بـ ٣ طلبات مستنية الدفع بس، كمّل دفع طلب أو استنى انتهاء مدته",
+        "مسموح بـ 3 طلبات مستنية الدفع بس، كمّل دفع طلب أو استنى انتهاء مدته",
       );
     const pricing = {
       basePrice: p.price,

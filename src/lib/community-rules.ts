@@ -12,7 +12,7 @@ export const reviewInput = z.object({
 export const disputeReason = z
   .string()
   .trim()
-  .min(20, "اكتب سبب الشكوى في ٢٠ حرف على الأقل")
+  .min(20, "اكتب سبب الشكوى في 20 حرف على الأقل")
   .max(2000);
 export function maskContact(body: string) {
   const text = body

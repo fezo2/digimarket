@@ -61,7 +61,7 @@ export default async function WithdrawPage() {
       <section className="card space-y-4 p-5">
         <h2 className="text-xl font-bold">{t("بيانات استلام الأرباح")}</h2>
         <p>
-          {t("اسم صاحب الحساب لازم يطابق اسم التوثيق. تغيير البيانات بيقفل السحب ٢٤ ساعة.")}
+          {t("اسم صاحب الحساب لازم يطابق اسم التوثيق. تغيير البيانات بيقفل السحب 24 ساعة.")}
         </p>
         <ActionForm action={saveAccount} button={t("احفظ بيانات الحساب")}>
           <label className="label">
@@ -90,7 +90,7 @@ export default async function WithdrawPage() {
             />
           </label>
           <p>
-            {t("InstaPay: name@instapay أو موبايل مصري · المحفظة: موبايل مصري · البنك: EG وبعدها ٢٧ رقم.")}
+            {t("InstaPay: name@instapay أو موبايل مصري · المحفظة: موبايل مصري · البنك: EG وبعدها 27 رقم.")}
           </p>
           <label className="label">
             {t("اسم صاحب الحساب")}
@@ -143,7 +143,7 @@ export default async function WithdrawPage() {
                 t("التاريخ"),
                 t("المبلغ"),
                 t("الطريقة"),
-                t("آخر ٤ حروف من الحساب"),
+                t("آخر 4 حروف من الحساب"),
                 t("الحالة"),
                 t("المرجع أو سبب الرفض"),
               ].map((h) => (

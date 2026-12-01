@@ -58,7 +58,7 @@ export default async function AdminSellerLedger({
           </label>
         </ActionForm>
       </section>
-      <h2 className="text-xl font-bold">{t("آخر ٥٠ حركة")}</h2>
+      <h2 className="text-xl font-bold">{t("آخر 50 حركة")}</h2>
       <LedgerTable entries={entries} admin />
     </div>
   );

@@ -16,7 +16,7 @@ export function normalizeRefCode(value: string | null | undefined) {
 
 export function refCodeProblem(value: string) {
   const code = normalizeRefCode(value);
-  if (!code) return "الكود من ٣ لـ ٢٤ حرف إنجليزي أو رقم (ومسموح بـ - و _)";
+  if (!code) return "الكود من 3 لـ 24 حرف إنجليزي أو رقم (ومسموح بـ - و _)";
   if (RESERVED.has(code) || code.startsWith("digiegy")) return "الكود ده محجوز، اختار غيره";
   return null;
 }

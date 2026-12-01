@@ -1,3 +1,4 @@
+import { ReviewMark } from "@/components/review-mark";
 import { i18n } from "@/lib/prefs";
 import { db } from "@/lib/db";
 import { canReview, canEditReview } from "@/lib/community-rules";
@@ -32,7 +33,7 @@ export async function PurchaseFeedback({
           {item.review && (
             <div>
               <p>
-                {item.review.positive ? "👍" : "👎"}{" "}
+                <ReviewMark positive={item.review.positive} />{" "}
                 {item.review.hiddenAt && t("(مخفي)")}
               </p>
               <p className="whitespace-pre-wrap">{item.review.comment}</p>
@@ -67,8 +68,8 @@ export async function PurchaseFeedback({
                     name="positive"
                     defaultValue={String(item.review?.positive ?? true)}
                   >
-                    <option value="true">{t("👍 إيجابي")}</option>
-                    <option value="false">{t("👎 سلبي")}</option>
+                    <option value="true">{t("إيجابي")}</option>
+                    <option value="false">{t("سلبي")}</option>
                   </select>
                 </label>
                 <label className="label">

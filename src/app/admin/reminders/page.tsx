@@ -25,11 +25,11 @@ export default async function RemindersPage() {
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="card p-5">
-          <p className="text-sm text-slate-500">{t("تذكيرات اتبعتت آخر ٧ أيام")}</p>
+          <p className="text-sm text-slate-500">{t("تذكيرات اتبعتت آخر 7 أيام")}</p>
           <p className="mt-1 text-2xl font-bold">{num(stats.sent)}</p>
         </div>
         <div className="card p-5">
-          <p className="text-sm text-slate-500">{t("رجعوا ودفعوا خلال ٣ أيام")}</p>
+          <p className="text-sm text-slate-500">{t("رجعوا ودفعوا خلال 3 أيام")}</p>
           <p className="mt-1 text-2xl font-bold">
             {num(stats.recovered)}
             {stats.sent > 0 && (

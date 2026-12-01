@@ -26,7 +26,7 @@ export default async function Page({
             dir="ltr"
           />
           <span className="mt-1 block text-xs font-normal text-slate-500">
-            {t("١٠ حروف على الأقل، فيها حرف ورقم ورمز زي ! أو @")}
+            {t("10 حروف على الأقل، فيها حرف ورقم ورمز زي ! أو @")}
           </span>
         </label>
       </ActionForm>

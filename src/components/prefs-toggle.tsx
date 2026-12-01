@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "./icons";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { setPreference } from "@/app/prefs-actions";
@@ -45,7 +46,7 @@ export function PrefsToggle({ theme, tone = "light" }: { theme: Theme; tone?: "l
         title={themeLabel}
         aria-label={themeLabel}
       >
-        {theme === "dark" ? "☀️" : "🌙"}
+        <Icon name={theme === "dark" ? "sun" : "moon"} className="h-4 w-4" />
       </button>
     </div>
   );

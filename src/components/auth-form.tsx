@@ -62,7 +62,7 @@ export function AuthForm({ mode, action, next, title, allowSignup = true, provid
               className="input"
               autoComplete={isRegister ? "new-password" : "current-password"}
             />
-            {isRegister && <p className="mt-1 text-xs text-slate-500">{t("١٠ حروف على الأقل، فيها حرف ورقم ورمز زي ! أو @")}</p>}
+            {isRegister && <p className="mt-1 text-xs text-slate-500">{t("10 حروف على الأقل، فيها حرف ورقم ورمز زي ! أو @")}</p>}
           </div>
           <Captcha resetKey={state} />
           {state?.error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{t(state.error)}</p>}

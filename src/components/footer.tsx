@@ -3,30 +3,61 @@ import Link from "next/link";
 import { SITE_NAME, SITE_NAME_EN } from "@/lib/config";
 import { siteHref } from "@/lib/sites";
 import { storeCategories } from "@/lib/storefront";
-import { Icon, type IconName } from "./icons";
+import { checkoutMethods, manualConfig } from "@/lib/payments/config";
+
+// The ways to pay that checkout offers right now, as short labels.
+function paymentMethodLabels() {
+  const labels: string[] = [];
+  const methods = checkoutMethods();
+  if (methods.includes("kashier") || methods.includes("paymob"))
+    labels.push("فيزا", "ماستركارد", "ميزة", "المحافظ الإلكترونية");
+  if (methods.includes("manual")) {
+    try {
+      const manual = manualConfig();
+      if (manual.instapay) labels.push("إنستاباي");
+      if (manual.wallet && !labels.includes("المحافظ الإلكترونية")) labels.push("المحافظ الإلكترونية");
+    } catch {
+      // Not configured: nothing to show for it.
+    }
+  }
+  return labels;
+}
 
 export async function Footer() {
   const { t, lang, cat } = await i18n();
   const categories = await storeCategories();
+  const payments = paymentMethodLabels();
+  const email = process.env.SUPPORT_EMAIL?.trim();
+  // Digits only with the country code, e.g. 201xxxxxxxxx.
+  const whatsapp = process.env.SUPPORT_WHATSAPP?.replace(/\D/g, "").replace(/^0/, "20");
   return (
     <footer className="mt-16 border-t border-slate-200 bg-white">
+      {/* What a buyer checks before paying: how they can pay, and who to
+          reach if something goes wrong. */}
       <div className="border-b border-slate-100">
-        <div className="mx-auto grid max-w-7xl grid-cols-3 gap-2 px-4 py-5 text-xs sm:gap-4 sm:py-6 sm:text-sm">
-          {(
-            [
-              ["bolt", t("تسليم فوري"), t("الكود أو الملف يوصلك بعد الدفع")],
-              ["shield", t("تجار موثّقين"), t("بالبطاقة أو السجل التجاري")],
-              ["thumb", t("ضمان حقك"), t("أرباح التاجر بتتعلّق لحد ما تتأكد")],
-            ] as [IconName, string, string][]
-          ).map(([icon, title, text]) => (
-            <div key={title} className="flex flex-col items-center gap-1.5 text-center sm:flex-row sm:gap-3 sm:text-start">
-              <Icon name={icon} className="h-6 w-6 shrink-0 text-brand-600" />
-              <span>
-                <span className="block font-bold text-slate-900">{title}</span>
-                <span className="hidden text-slate-500 sm:inline">{text}</span>
+        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-5 text-sm sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="me-1 font-bold text-slate-900">{t("طرق الدفع")}</span>
+            {payments.map((m) => (
+              <span key={m} className="rounded-md border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-700">
+                {t(m)}
               </span>
-            </div>
-          ))}
+            ))}
+          </div>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <span className="font-bold text-slate-900">{t("محتاج مساعدة؟")}</span>
+            {whatsapp && (
+              <a href={`https://wa.me/${whatsapp}`} className="font-semibold text-brand-600 hover:underline" rel="noopener">
+                {t("واتساب")}
+              </a>
+            )}
+            {email && (
+              <a href={`mailto:${email}`} className="font-semibold text-brand-600 hover:underline" dir="ltr">
+                {email}
+              </a>
+            )}
+            <Link href="/pages/contact" className="font-semibold text-brand-600 hover:underline">{t("تواصل معانا")}</Link>
+          </div>
         </div>
       </div>
       <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-4 gap-y-8 px-4 py-8 text-sm text-slate-600 sm:py-10 lg:grid-cols-5">
