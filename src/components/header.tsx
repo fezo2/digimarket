@@ -1,4 +1,5 @@
 import { getPrefs, i18n } from "@/lib/prefs";
+import { AutoScrollRow } from "./auto-scroll-row";
 import { PrefsToggle } from "./prefs-toggle";
 import { unreadCounts } from "@/lib/chat";
 import Link from "next/link";
@@ -118,7 +119,8 @@ export async function Header() {
       </header>
 
       <nav aria-label={t("الأقسام")} className="border-b border-slate-200 bg-(--surface)">
-        <div className="no-scrollbar mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 py-1.5 text-sm">
+        <div className="mx-auto max-w-7xl">
+          <AutoScrollRow auto={false} className="px-4 py-1.5 text-sm" gapClassName="gap-1">
           {categories.map((c) => (
             <Link
               key={c.slug}
@@ -129,6 +131,7 @@ export async function Header() {
               {cat(c)}
             </Link>
           ))}
+          </AutoScrollRow>
         </div>
       </nav>
 

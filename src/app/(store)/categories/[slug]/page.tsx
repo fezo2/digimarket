@@ -1,4 +1,5 @@
 import { i18n } from "@/lib/prefs";
+import { AutoScrollRow } from "@/components/auto-scroll-row";
 import { notFound } from "next/navigation";
 import { listedProduct } from "@/lib/catalog";
 import Link from "next/link";
@@ -175,7 +176,8 @@ export default async function CategoryPage({
       </div>
 
       {stockedChildren.length > 0 && (
-        <div className="no-scrollbar -mx-4 mb-6 flex gap-3 overflow-x-auto px-4 pb-1">
+        <div className="mb-6">
+          <AutoScrollRow>
           {stockedChildren.map((c) => (
             <Link key={c.id} href={`/categories/${c.slug}`} className="group w-32 shrink-0 sm:w-36">
               <CategoryThumb
@@ -185,6 +187,7 @@ export default async function CategoryPage({
               <p className="mt-1.5 line-clamp-1 text-center text-sm font-semibold group-hover:text-brand-600">{cat(c)}</p>
             </Link>
           ))}
+          </AutoScrollRow>
         </div>
       )}
 
