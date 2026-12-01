@@ -1,7 +1,7 @@
 import { i18n } from "@/lib/prefs";
 import { requireAdmin } from "@/lib/auth";
 import { ActionForm } from "@/components/action-form";
-import { checkoutMethods, kashierConfig, paymentConfig } from "@/lib/payments/config";
+import { checkoutMethods, kashierConfig, kashierMethods, paymentConfig } from "@/lib/payments/config";
 import { testKashier } from "./actions";
 import { Icon } from "@/app/seller/icons";
 
@@ -63,6 +63,12 @@ export default async function Gateway() {
             {(kashier?.mode ?? "test") === "test"
               ? t("(تجريبي: كروت الاختبار بس، مفيش فلوس حقيقية)")
               : t("(حقيقي: فلوس حقيقية)")}
+          </li>
+          <li>
+            KASHIER_METHODS: <b dir="ltr">{kashierMethods().join(",")}</b>{" "}
+            {kashierMethods().includes("card")
+              ? t("(كروت ومحافظ)")
+              : t("(محافظ موبايل بس. خليها card,wallet لما كاشير يفعّل الكروت)")}
           </li>
         </ul>
         {kashier ? (

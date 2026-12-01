@@ -11,6 +11,7 @@ import { CategoryThumb } from "@/components/category-thumb";
 import { catalogCache, positivePercent, storeCategories } from "@/lib/storefront";
 import { SELLER_TIERS } from "@/lib/config";
 import { SITE_NAME, SITE_NAME_EN } from "@/lib/config";
+import { paymentKind } from "@/lib/payments/config";
 import type { Metadata } from "next";
 import { absolute, jsonLd, localized } from "@/lib/seo";
 
@@ -130,7 +131,9 @@ export default async function HomePage() {
               {t("اشتراكات وبرامج ومفاتيح تفعيل، من تجار موثّقين وبتسليم فوري")}
             </h1>
             <p className="mt-3 hidden max-w-lg text-sm text-white/75 sm:block sm:text-base">
-              {t("كل تاجر على ")}{t(SITE_NAME)}{t(" اتحقّقنا من هويته قبل ما يبيع. ادفع بالكارت أو المحفظة، واستلم طلبك في ثواني.")}
+              {t("كل تاجر على ")}{t(SITE_NAME)}{paymentKind() === "cards"
+                ? t(" اتحقّقنا من هويته قبل ما يبيع. ادفع بالكارت أو المحفظة، واستلم طلبك في ثواني.")
+                : t(" اتحقّقنا من هويته قبل ما يبيع. ادفع بالمحفظة أو إنستاباي، واستلم طلبك في ثواني.")}
             </p>
             <Link href="/search?sort=popular" className="btn mt-6 hidden bg-yellow-400 font-bold text-brand-950 hover:bg-yellow-300 sm:inline-flex">
               {t("تصفّح الأكثر مبيعاً")}
