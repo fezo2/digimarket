@@ -197,7 +197,7 @@ export default async function ProductPage({
               <img
                 src={product.imageUrl}
                 alt={product.title}
-                className="h-full w-full object-cover"
+                className="h-full w-full object-contain"
               />
             ) : (
               <div className="flex h-full items-center justify-center p-6 text-center text-2xl font-bold text-brand-700">
@@ -214,12 +214,12 @@ export default async function ProductPage({
               <span className="badge bg-slate-100 py-1 text-slate-700">
                 {t("اتباع {n}", { n: num(product.soldCount) })}
               </span>
-              <a href="#reviews" className="badge bg-emerald-50 py-1 text-emerald-700">
-                <Icon name="thumb" className="me-1 h-3.5 w-3.5" />
-                {rating !== null
-                  ? t("{p}% إيجابي ({n})", { p: num(rating), n: num(reviewCount) })
-                  : t("لسه مفيش تقييمات")}
-              </a>
+              {rating !== null && (
+                <a href="#reviews" className="badge bg-emerald-50 py-1 text-emerald-700">
+                  <Icon name="thumb" className="me-1 h-3.5 w-3.5" />
+                  {t("{p}% إيجابي ({n})", { p: num(rating), n: num(reviewCount) })}
+                </a>
+              )}
               {product.deliveryType === "UNIQUE_CODES" && (
                 <span className={`badge py-1 ${inStock ? "bg-brand-50 text-brand-700" : "bg-red-50 text-red-700"}`}>
                   {inStock ? t("المتاح: ") + num(available) : reservedOnly ? t("محجوز مؤقتاً") : t("نفذت الكمية")}
@@ -240,12 +240,6 @@ export default async function ProductPage({
                 <span>{takesCards() ? t("ادفع بالكارت أو المحفظة الإلكترونية.") : t("ادفع بإنستاباي أو المحفظة.")}</span>
               </li>
             </ul>
-            <p className="hidden line-clamp-4 text-sm leading-7 whitespace-pre-line text-slate-600 sm:block">
-              {product.description}
-            </p>
-            <a href="#description" className="hidden text-sm font-semibold sm:block text-brand-600 hover:underline">
-              {t("الوصف الكامل")}
-            </a>
           </div>
         </section>
 
@@ -321,7 +315,7 @@ export default async function ProductPage({
               </div>
               <Icon name="chevron" className="h-4 w-4 text-slate-400 rtl:rotate-180" />
             </Link>
-            <div className="mt-4 grid grid-cols-3 divide-x divide-slate-100 text-center rtl:divide-x-reverse">
+            <div className={`mt-4 grid ${sellerRating !== null ? "grid-cols-3" : "grid-cols-2"} divide-x divide-slate-100 text-center rtl:divide-x-reverse`}>
               <div>
                 <p className="font-extrabold">{num(sellerProducts)}</p>
                 <p className="text-xs text-slate-500">{t("منتج")}</p>
@@ -330,10 +324,12 @@ export default async function ProductPage({
                 <p className="font-extrabold text-emerald-700">{num(product.seller.positiveReviews)}</p>
                 <p className="text-xs text-slate-500">{t("تقييم إيجابي")}</p>
               </div>
-              <div>
-                <p className="font-extrabold">{sellerRating !== null ? `${num(sellerRating)}%` : "—"}</p>
-                <p className="text-xs text-slate-500">{t("رضا المشترين")}</p>
-              </div>
+              {sellerRating !== null && (
+                <div>
+                  <p className="font-extrabold">{num(sellerRating)}%</p>
+                  <p className="text-xs text-slate-500">{t("رضا المشترين")}</p>
+                </div>
+              )}
             </div>
             {product.seller.businessHours && (
               <p className="mt-3 text-xs text-slate-500">
@@ -346,9 +342,19 @@ export default async function ProductPage({
         <div className="space-y-6">
           <section id="description" className="card scroll-mt-24 p-5 sm:p-6">
             <h2 className="mb-3 text-lg font-extrabold">{t("الوصف")}</h2>
-            <p className="leading-8 whitespace-pre-line text-slate-700">
-              {product.description}
-            </p>
+            {/* Supplier text is often English: each line picks its own
+                direction so punctuation and alignment stay right in RTL. */}
+            <div className="space-y-2 leading-8 text-slate-700">
+              {product.description
+                .split(/\n+/)
+                .map((line) => line.trim())
+                .filter(Boolean)
+                .map((line, i) => (
+                  <p key={i} dir="auto" className="text-start break-words">
+                    {line}
+                  </p>
+                ))}
+            </div>
           </section>
           <section id="reviews" className="card scroll-mt-24 p-5 sm:p-6">
             <div className="mb-2 flex flex-wrap items-center gap-3">
