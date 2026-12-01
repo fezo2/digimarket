@@ -1,6 +1,5 @@
 import { i18n } from "@/lib/prefs";
 import { safeRedirectPath } from "@/lib/sites";
-import Link from "next/link";
 import { AuthForm } from "@/components/auth-form";
 import { login } from "../actions";
 import { currentSite } from "@/lib/auth";
@@ -34,23 +33,15 @@ export default async function LoginPage({
   const { next, oauth } = await searchParams;
   const site = await currentSite();
   return (
-    <>
-      <AuthForm
-        mode="login"
-        action={login}
-        next={safeRedirectPath(next) ?? undefined}
-        title={t(TITLES[site])}
-        allowSignup={site !== "admin"}
-        providers={site === "admin" ? [] : enabledProviders()}
-        notice={oauth ? OAUTH_ERRORS[oauth] : undefined}
-      />
-      {process.env.RESEND_API_KEY && process.env.EMAIL_FROM && (
-        <p className="text-center">
-          <Link className="underline" href="/forgot-password">
-            {t("نسيت الباسورد")}
-          </Link>
-        </p>
-      )}
-    </>
+    <AuthForm
+      mode="login"
+      action={login}
+      next={safeRedirectPath(next) ?? undefined}
+      title={t(TITLES[site])}
+      allowSignup={site !== "admin"}
+      providers={site === "admin" ? [] : enabledProviders()}
+      notice={oauth ? OAUTH_ERRORS[oauth] : undefined}
+      forgotHref={process.env.RESEND_API_KEY && process.env.EMAIL_FROM ? "/forgot-password" : undefined}
+    />
   );
 }

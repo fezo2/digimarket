@@ -38,6 +38,7 @@
     "eslint": "^9",
     "eslint-config-next": "15.5.29",
     "prisma": "^6.19.3",
+    "simple-icons": "^16.39.0",
     "tailwindcss": "^4",
     "tsx": "^4.23.15",
     "typescript": "^5"

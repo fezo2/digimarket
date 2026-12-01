@@ -111,6 +111,9 @@ export default async function CategoryPage({
   });
   // The sidebar lists the subcategories of the top-level category we are in.
   const top = tree.find((c) => c.id === (category.parentId ?? category.id));
+  // Subcategories with nothing on sale lead nowhere: leave them out.
+  const countOf = new Map(top?.children.map((c) => [c.id, c.count]) ?? []);
+  const stockedChildren = category.children.filter((c) => (countOf.get(c.id) ?? 0) > 0);
   const keep = (change: Record<string, string | undefined>) => {
     const next = new URLSearchParams();
     for (const [k, v] of Object.entries({ sort: query.sort, min: query.min, max: query.max, ...change }))
@@ -171,9 +174,9 @@ export default async function CategoryPage({
         </div>
       </div>
 
-      {category.children.length > 0 && (
+      {stockedChildren.length > 0 && (
         <div className="no-scrollbar -mx-4 mb-6 flex gap-3 overflow-x-auto px-4 pb-1">
-          {category.children.map((c) => (
+          {stockedChildren.map((c) => (
             <Link key={c.id} href={`/categories/${c.slug}`} className="group w-32 shrink-0 sm:w-36">
               <CategoryThumb
                 category={c}
@@ -189,10 +192,12 @@ export default async function CategoryPage({
         <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
           {/* On phones the picture tiles above already list the subcategories. */}
           {top && (
-            <div className={`card p-1.5 lg:block lg:p-3 ${category.children.length > 0 ? "hidden" : ""}`}>
+            <div className={`card p-1.5 lg:block lg:p-3 ${stockedChildren.length > 0 ? "hidden" : ""}`}>
               <p className="mb-2 hidden px-2 text-sm font-bold lg:block">{t("الأقسام")}</p>
               <nav className="no-scrollbar flex gap-1 overflow-x-auto text-sm lg:flex-col">
-                {[{ id: top.id, slug: top.slug, label: t("الكل"), count: top.count }, ...top.children.map((c) => ({ id: c.id, slug: c.slug, label: cat(c), count: undefined }))].map(
+                {[{ id: top.id, slug: top.slug, label: t("الكل"), count: top.count }, ...top.children
+                  .filter((c) => c.count > 0 || c.id === category.id)
+                  .map((c) => ({ id: c.id, slug: c.slug, label: cat(c), count: c.count as number | undefined }))].map(
                   (c) => (
                     <Link
                       key={c.id}

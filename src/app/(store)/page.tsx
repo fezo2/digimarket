@@ -101,44 +101,56 @@ export default async function HomePage() {
   ]);
 
   const subcategories = categories.flatMap((c) => c.children);
-  const featured = FEATURED.map((slug) => subcategories.find((c) => c.slug === slug)).filter((c) => c !== undefined);
+  // Only tiles that lead to products: a promoted brand with nothing on sale
+  // is a dead end. Topped up with the fullest subcategories.
+  const stocked = subcategories.filter((c) => c.count > 0);
+  const featured = [
+    ...FEATURED.map((slug) => stocked.find((c) => c.slug === slug)).filter((c) => c !== undefined),
+    ...stocked.filter((c) => !FEATURED.includes(c.slug)).sort((a, b) => b.count - a.count),
+  ].slice(0, 12);
   const deals = discounted.filter((p) => p.compareAtPrice! > p.price).slice(0, 10);
   // Full rows only: 10 fill two rows of five, 8 two rows of four.
   const topGrid = bestSellers.length >= 10 ? bestSellers.slice(0, 10) : bestSellers.slice(0, 8);
   const ranked: ProductCardData[] = topRated.length ? topRated : bestSellers.slice(0, 6);
+  const heroProducts = bestSellers.filter((p) => p.imageUrl).slice(0, 6);
 
   return (
     <div className="mx-auto max-w-7xl space-y-8 px-4 py-4 sm:space-y-10 sm:py-6">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(STRUCTURED) }} />
 
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-l from-brand-950 via-brand-900 to-brand-600 px-5 py-6 text-white sm:px-10 sm:py-10">
-          <div className="pointer-events-none absolute -end-10 -top-10 h-56 w-56 rounded-full bg-white/10" />
-          <div className="pointer-events-none absolute -bottom-16 end-24 h-40 w-40 rounded-full bg-yellow-400/20" />
-          <p className="badge mb-4 bg-yellow-400 text-brand-950">
-            <Icon name="bolt" className="me-1 h-3.5 w-3.5" />
-            {t("تسليم فوري بعد الدفع")}
-          </p>
-          <h1 className="max-w-xl text-2xl leading-tight font-extrabold text-white sm:text-4xl">
-            {t("اشتراكات وبرامج ومفاتيح تفعيل، من تجار موثّقين وبتسليم فوري")}
-          </h1>
-          <p className="mt-3 max-w-lg text-sm text-white/80 sm:text-base">
-            {t("كل تاجر على ")}{t(SITE_NAME)}{t(" اتحقّقنا من هويته قبل ما يبيع. ادفع بالكارت أو المحفظة، واستلم طلبك في ثواني.")}
-          </p>
-          <form action="/search" className="mt-6 hidden max-w-lg sm:flex overflow-hidden rounded-xl bg-white/10 p-1 ring-1 ring-white/20 focus-within:ring-2 focus-within:ring-yellow-400">
-            <input
-              name="q"
-              aria-label={t("بحث")}
-              placeholder={t("جرّب: ChatGPT، كانفا، اوفيس…")}
-              className="min-w-0 flex-1 bg-transparent px-3 text-sm text-white outline-none placeholder:text-white/60"
-            />
-            <button className="btn bg-yellow-400 font-bold text-brand-950 hover:bg-yellow-300">{t("بحث")}</button>
-          </form>
+        <div className="grid grid-cols-1 items-center gap-6 overflow-hidden rounded-3xl bg-brand-950 px-5 py-6 text-white sm:px-10 sm:py-10 xl:grid-cols-[minmax(0,1fr)_auto]">
+          <div>
+            <p className="badge mb-4 bg-yellow-400 text-brand-950">
+              <Icon name="bolt" className="me-1 h-3.5 w-3.5" />
+              {t("تسليم فوري بعد الدفع")}
+            </p>
+            <h1 className="max-w-xl text-2xl leading-tight font-extrabold text-white sm:text-4xl">
+              {t("اشتراكات وبرامج ومفاتيح تفعيل، من تجار موثّقين وبتسليم فوري")}
+            </h1>
+            <p className="mt-3 max-w-lg text-sm text-white/75 sm:text-base">
+              {t("كل تاجر على ")}{t(SITE_NAME)}{t(" اتحقّقنا من هويته قبل ما يبيع. ادفع بالكارت أو المحفظة، واستلم طلبك في ثواني.")}
+            </p>
+            <Link href="/search?sort=popular" className="btn mt-6 hidden bg-yellow-400 font-bold text-brand-950 hover:bg-yellow-300 sm:inline-flex">
+              {t("تصفّح الأكثر مبيعاً")}
+            </Link>
+          </div>
+          {/* Real products instead of decoration: what is actually on sale. */}
+          {heroProducts.length >= 6 && (
+            <div className="hidden grid-cols-3 gap-2 xl:grid">
+              {heroProducts.map((p) => (
+                <Link key={p.slug} href={`/products/${p.slug}`} title={p.title} className="block h-24 w-24 overflow-hidden rounded-xl ring-1 ring-white/10 transition hover:ring-yellow-400">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={p.imageUrl!} alt={p.title} className="h-full w-full object-cover" loading="lazy" />
+                </Link>
+              ))}
+            </div>
+          )}
         </div>
         <div className="hidden gap-4 sm:grid sm:grid-cols-2 lg:grid-cols-1">
           <Link
             href={siteHref("seller", "/seller/join")}
-            className="card group flex flex-col justify-between bg-gradient-to-br from-amber-50 to-transparent p-5 hover:border-yellow-400"
+            className="card group flex flex-col justify-between p-5 hover:border-yellow-400"
           >
             <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-yellow-400 text-brand-950">
               <Icon name="store" />
@@ -149,7 +161,7 @@ export default async function HomePage() {
               <p className="mt-2 text-sm font-semibold text-brand-600 group-hover:underline">{t("ابدأ البيع")}</p>
             </div>
           </Link>
-          <div className="card flex flex-col justify-between bg-gradient-to-br from-brand-50 to-transparent p-5">
+          <div className="card flex flex-col justify-between p-5">
             <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-600 text-white">
               <Icon name="shield" />
             </span>
@@ -200,7 +212,7 @@ export default async function HomePage() {
       </section>
 
       {deals.length >= 3 && (
-        <section className="rounded-3xl bg-gradient-to-l from-brand-50 to-amber-50 p-4 sm:p-6">
+        <section className="rounded-3xl bg-amber-50 p-4 sm:p-6">
           <SectionHeader title={t("عروض وخصومات")} href="/search?sort=price-asc" />
           <ProductScroller products={deals} />
         </section>

@@ -1,13 +1,14 @@
 @import "tailwindcss";
 
 @theme {
-  --color-brand-50: #eef6ff;
-  --color-brand-100: #d9eaff;
-  --color-brand-500: #2f6fed;
-  --color-brand-600: #1f57d6;
-  --color-brand-700: #1a46ad;
-  --color-brand-900: #172554;
-  --color-brand-950: #0b1736;
+  /* One brand colour across the store, seller and admin sites. */
+  --color-brand-50: #f5f3ff;
+  --color-brand-100: #ede9fe;
+  --color-brand-500: #8b5cf6;
+  --color-brand-600: #7c3aed;
+  --color-brand-700: #6d28d9;
+  --color-brand-900: #2e1065;
+  --color-brand-950: #1a0b38;
   --color-ink: #0f172a;
   --font-sans: var(--font-cairo), system-ui, sans-serif;
 }
@@ -94,7 +95,7 @@ body {
   --color-slate-700: #cbd2dd;
   --color-slate-800: #dde2ea;
   --color-slate-900: #eef1f5;
-  --color-brand-50: rgb(47 111 237 / 0.16);
+  --color-brand-50: rgb(139 92 246 / 0.18);
   --color-emerald-50: rgb(16 185 129 / 0.14);
   --color-amber-50: rgb(245 158 11 / 0.14);
   --color-red-50: rgb(239 68 68 / 0.14);
@@ -109,7 +110,7 @@ body {
 .dark .text-brand-600,
 .dark .text-brand-700,
 .dark .hover\:text-brand-600:hover {
-  color: #8fb0ff;
+  color: #c4b5fd;
 }
 .dark :is(.text-emerald-600, .text-emerald-700, .text-emerald-800, .text-emerald-900, .text-green-700) {
   color: #6ee7b7;
@@ -139,6 +140,15 @@ body {
   --color-brand-700: #6d28d9;
   --color-brand-900: #2e1065;
   --color-brand-950: #1a0b38;
+}
+/* In the store the yellow is the single "do it" colour: buy, sign in,
+   checkout. Purple stays the brand (header, links, selection). */
+.store-theme .btn-primary {
+  background-color: #facc15;
+  color: #1a0b38;
+}
+.store-theme .btn-primary:hover {
+  background-color: #fde047;
 }
 .dark .store-theme {
   --page: #0f0a1d;

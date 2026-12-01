@@ -34,6 +34,7 @@ const loadStoreCategories = catalogCache("store-categories", async () => {
   const byCategory = new Map(counts.map((c) => [c.categoryId, c._count]));
   return categories.map((c) => ({
     ...c,
+    children: c.children.map((x) => ({ ...x, count: byCategory.get(x.id) ?? 0 })),
     count: [c, ...c.children].reduce((n, x) => n + (byCategory.get(x.id) ?? 0), 0),
   }));
 });

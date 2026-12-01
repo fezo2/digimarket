@@ -986,6 +986,7 @@ export const en: Record<string, string> = {
   "سوق المنتجات الرقمية في مصر": "Digital products marketplace in Egypt",
   // Storefront redesign
   "تسليم فوري بعد الدفع": "Instant delivery after payment",
+  "تصفّح الأكثر مبيعاً": "Browse best sellers",
   "الكتالوج": "Catalog",
   "كل المنتجات": "All products",
   "متجري": "My store",

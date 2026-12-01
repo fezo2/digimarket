@@ -15,9 +15,11 @@ type Props = {
   allowSignup?: boolean;
   providers?: ("google" | "apple")[];
   notice?: string;
+  // Shown beside the password label on the login form.
+  forgotHref?: string;
 };
 
-export function AuthForm({ mode, action, next, title, allowSignup = true, providers = [], notice }: Props) {
+export function AuthForm({ mode, action, next, title, allowSignup = true, providers = [], notice, forgotHref }: Props) {
   const { t } = useI18n();
   const [state, formAction, pending] = useActionState(action, undefined);
   const isRegister = mode === "register";
@@ -41,7 +43,14 @@ export function AuthForm({ mode, action, next, title, allowSignup = true, provid
             <input id="email" name="email" type="email" required dir="ltr" className="input" autoComplete="email" />
           </div>
           <div>
-            <label className="label" htmlFor="password">{t("الباسورد")}</label>
+            <div className="flex items-baseline justify-between gap-2">
+              <label className="label" htmlFor="password">{t("الباسورد")}</label>
+              {forgotHref && (
+                <Link href={forgotHref} className="text-xs font-semibold text-brand-600 hover:underline">
+                  {t("نسيت الباسورد")}
+                </Link>
+              )}
+            </div>
             <input
               id="password"
               name="password"
