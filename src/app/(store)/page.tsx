@@ -5,6 +5,7 @@ import { listedProduct } from "@/lib/catalog";
 import { db } from "@/lib/db";
 import { ProductRowItem, productCardSelect, type ProductCardData } from "@/components/product-card";
 import { ProductGrid, ProductScroller, SectionHeader } from "@/components/store-ui";
+import { AutoScrollRow } from "@/components/auto-scroll-row";
 import { Icon } from "@/components/icons";
 import { CategoryThumb } from "@/components/category-thumb";
 import { catalogCache, positivePercent, storeCategories } from "@/lib/storefront";
@@ -178,7 +179,7 @@ export default async function HomePage() {
       {featured.length > 0 && (
         <section>
           <SectionHeader title={t("الأكثر طلباً")} icon={<Icon name="fire" className="h-6 w-6 text-yellow-500" />} />
-          <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 pb-1">
+          <AutoScrollRow>
             {featured.map((c) => (
               <Link key={c.slug} href={`/categories/${c.slug}`} className="group w-36 shrink-0 sm:w-40">
                 <CategoryThumb
@@ -188,30 +189,9 @@ export default async function HomePage() {
                 <p className="mt-2 line-clamp-1 text-center text-sm font-semibold group-hover:text-brand-600">{cat(c)}</p>
               </Link>
             ))}
-          </div>
+          </AutoScrollRow>
         </section>
       )}
-
-      <section id="categories">
-        <SectionHeader title={t("الأقسام")} href="/search" />
-        <div className="grid grid-cols-3 gap-2 sm:gap-3 lg:grid-cols-4 xl:grid-cols-6">
-          {categories.map((c) => (
-            <Link
-              key={c.id}
-              href={`/categories/${c.slug}`}
-              className="card group overflow-hidden transition hover:-translate-y-0.5 hover:border-brand-500 hover:shadow-lg"
-            >
-              <CategoryThumb category={c} className="aspect-[4/3] w-full text-3xl transition sm:text-5xl duration-300 group-hover:scale-105" />
-              <div className="relative bg-(--surface) p-2 sm:p-3">
-                <p className="line-clamp-2 min-h-8 text-xs leading-4 font-bold sm:line-clamp-1 sm:min-h-0 sm:text-base sm:leading-normal">{cat(c)}</p>
-                <p className="hidden text-xs text-slate-500 sm:block">
-                  {c.count > 0 ? t("{n} منتج", { n: num(c.count) }) : t("{n} قسم فرعي", { n: num(c.children.length) })}
-                </p>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
 
       {deals.length >= 3 && (
         <section className="rounded-3xl bg-amber-50 p-4 sm:p-6">
