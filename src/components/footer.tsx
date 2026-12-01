@@ -6,9 +6,16 @@ import { storeCategories } from "@/lib/storefront";
 import { checkoutMethods, manualConfig } from "@/lib/payments/config";
 
 // The ways to pay that checkout offers right now, as short labels.
+// Never throws: the footer is on every page, including ones prerendered at
+// build time, where payment settings may be missing or incomplete.
 function paymentMethodLabels() {
   const labels: string[] = [];
-  const methods = checkoutMethods();
+  let methods: string[];
+  try {
+    methods = checkoutMethods();
+  } catch {
+    return labels;
+  }
   if (methods.includes("kashier") || methods.includes("paymob"))
     labels.push("فيزا", "ماستركارد", "ميزة", "المحافظ الإلكترونية");
   if (methods.includes("manual")) {
