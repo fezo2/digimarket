@@ -137,12 +137,13 @@ export default async function HomePage() {
             </Link>
           </div>
           {/* Real products instead of decoration: what is actually on sale.
-              A row of small pictures on phones, so the first screen already
-              shows products; a 3×2 grid beside the text on wide screens. */}
+              One row of six small pictures that always fits on phones, so the
+              first screen already shows products; a 3×2 grid beside the text
+              on wide screens. */}
           {heroProducts.length >= 6 && (
-            <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 xl:mx-0 xl:grid xl:grid-cols-3 xl:px-0">
+            <div className="grid max-w-md grid-cols-6 gap-2 xl:grid-cols-3">
               {heroProducts.map((p) => (
-                <Link key={p.slug} href={`/products/${p.slug}`} title={p.title} className="block h-16 w-16 shrink-0 overflow-hidden rounded-xl ring-1 ring-white/10 transition hover:ring-yellow-400 sm:h-20 sm:w-20 xl:h-24 xl:w-24">
+                <Link key={p.slug} href={`/products/${p.slug}`} title={p.title} className="block aspect-square overflow-hidden rounded-xl ring-1 ring-white/10 transition hover:ring-yellow-400 xl:w-24">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={p.imageUrl!} alt={p.title} className="h-full w-full object-cover" loading="lazy" />
                 </Link>
