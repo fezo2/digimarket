@@ -1345,4 +1345,12 @@ export const en: Record<string, string> = {
   "اقفل التذكير": "Turn reminders off",
   "اكتب عدد الدقايق": "Enter the number of minutes",
   "الإعدادات اتحفظت": "Settings saved",
+  "ينتهي في": "Expires",
+  "اتدفع في": "Paid at",
+  "بيدفع من": "Paying from",
+  "المبلغ المطلوب تحويله": "Amount to transfer",
+  "التحويل اليدوي": "Manual transfer",
+  "IP المشتري": "Buyer IP",
+  "لسه ما اتسلمش": "Not delivered yet",
+  "المحادثة بتفتح بعد ما الطلب يتدفع.": "The order chat opens once the order is paid.",
 };
