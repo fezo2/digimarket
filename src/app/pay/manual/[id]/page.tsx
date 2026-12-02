@@ -163,12 +163,15 @@ export default async function ManualPayment({
             />
           </label>
         </ActionForm>
-        <details className="card p-5">
-          <summary className="cursor-pointer font-bold">
-            {t("حوّلت ومر أكتر من 10 دقايق ولسه؟ ابعت الإيصال")}
-          </summary>
-          <div className="mt-4">{receiptForm}</div>
-        </details>
+        <section className="card space-y-3 p-5">
+          <h2 className="font-bold">
+            {t("حوّلت؟ ابعت رقم العملية وصورة الإيصال")}
+          </h2>
+          <p className="text-sm">
+            {t("كده الإدارة تقدر تأكد طلبك بنفسها لو التأكيد التلقائي اتأخر، وهيوصلك إيميل أول ما الطلب يكتمل.")}
+          </p>
+          {receiptForm}
+        </section>
         <CancelOrderButton id={id} />
       </div>
     );

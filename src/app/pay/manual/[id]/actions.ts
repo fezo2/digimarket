@@ -10,6 +10,7 @@ import { requireUser } from "@/lib/auth";
 import { manualActionError, submitManualPayment } from "@/lib/manual-payments";
 import { startAutoPayment } from "@/lib/auto-payments";
 import { OrderError } from "@/lib/orders";
+import { sendOrderEmailSoon } from "@/lib/order-emails";
 import type { ActionState } from "@/components/action-form";
 
 export async function sendManualPayment(
@@ -39,6 +40,7 @@ export async function sendManualPayment(
     return manualActionError(error);
   }
   revalidatePath("/admin/payments");
+  sendOrderEmailSoon(id, "pending");
   after(async () => {
     const order = await db.order.findUnique({
       where: { id },

@@ -220,3 +220,67 @@ export function manualActionError(error: unknown) {
   });
   return { error: "حصل خطأ، جرّب تاني" };
 }
+
+// The admin saw the money arrive (wallet or InstaPay) without the buyer
+// sending the transfer form: confirm from the order page and deliver. A
+// transfer the buyer did send is confirmed through it, so the review queue
+// stays in step. Expired orders revive (see markOrderPaid).
+export async function confirmOrderPaidByAdmin(
+  actorId: string,
+  orderId: string,
+  note: string,
+) {
+  z.string().min(1).max(100).parse(orderId);
+  const reviewNote = z.string().trim().max(500).parse(note);
+  const actor = await db.user.findUnique({ where: { id: actorId } });
+  if (actor?.role !== "ADMIN" || actor.suspendedAt)
+    throw new ManualPaymentError("غير مسموح");
+  const order = await db.order.findUnique({
+    where: { id: orderId },
+    select: {
+      id: true,
+      total: true,
+      status: true,
+      buyerId: true,
+      createdAt: true,
+      paymentProvider: true,
+      manualPayment: { select: { id: true, status: true } },
+      items: { select: { seller: { select: { userId: true } } } },
+    },
+  });
+  if (!order) throw new ManualPaymentError("الطلب مش موجود");
+  if (
+    staffMayNotTouch(actor, {
+      createdAt: order.createdAt,
+      userIds: [order.buyerId, ...order.items.map((i) => i.seller.userId)],
+    })
+  )
+    throw new ManualPaymentError(STAFF_DENIED);
+  if (order.paymentProvider !== "manual")
+    throw new ManualPaymentError("الطلب ده مش تحويل يدوي");
+  if (order.status === "PAID") return false;
+  if (order.status !== "PENDING_PAYMENT" && order.status !== "CANCELLED")
+    throw new ManualPaymentError("حالة الطلب ما تسمحش بتأكيد الدفع");
+  if (order.manualPayment?.status === "SUBMITTED")
+    return confirmManualPayment(actorId, order.manualPayment.id, order.total, reviewNote);
+  await markOrderPaid(orderId, {
+    provider: "manual",
+    reference: "admin:" + orderId,
+    amount: order.total,
+  });
+  const paid = await db.order.findUnique({
+    where: { id: orderId },
+    select: { status: true },
+  });
+  if (paid?.status !== "PAID")
+    throw new ManualPaymentError("الطلب ماتأكدش، راجع حالته وجرّب تاني");
+  await db.auditLog.create({
+    data: {
+      actorId,
+      action: "order.paid_by_admin",
+      targetId: orderId,
+      data: JSON.stringify({ amount: order.total, note: reviewNote || undefined }),
+    },
+  });
+  return true;
+}
