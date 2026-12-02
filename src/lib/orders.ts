@@ -369,6 +369,7 @@ export async function markOrderPaid(
     !Number.isSafeInteger(payment.amount)
   )
     throw new OrderError("بيانات الدفع مش صحيحة");
+  let paidNow = false;
   await db.$transaction(
     async (tx) => {
       // Serializes replay of the same provider transaction across different order IDs.
@@ -433,6 +434,7 @@ export async function markOrderPaid(
         },
       });
       if (!changed.count) return;
+      paidNow = true;
       // Resold items are bought from the supplier after this commits.
       if (order.items.some((i) => i.supplier)) return;
       const result = await deliverPaidOrder(tx, orderId);
@@ -457,6 +459,10 @@ export async function markOrderPaid(
       error,
     }),
   );
+  if (paidNow) {
+    const { sendOrderEmailSoon } = await import("./order-emails");
+    sendOrderEmailSoon(orderId, "paid");
+  }
 }
 
 // All checks precede writes: an unsuccessful admin retry changes no data.

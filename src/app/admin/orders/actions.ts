@@ -5,6 +5,7 @@ import { idSchema, noteSchema } from "@/lib/wallet-validation";
 import { db } from "@/lib/db";
 import { GatewayRefundError, refundThroughKashier } from "@/lib/payments/kashier-refund";
 import { walletActionError } from "@/lib/wallet-action-error";
+import { confirmOrderPaidByAdmin, manualActionError } from "@/lib/manual-payments";
 import { revalidatePath } from "next/cache";
 import type { ActionState } from "@/components/action-form";
 export async function retryDelivery(
@@ -90,5 +91,29 @@ export async function refundViaKashier(
       return { error: error.message };
     }
     return walletActionError(error);
+  }
+}
+export async function confirmPaidAndDeliver(
+  _: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  const actor = await requireAdmin();
+  try {
+    const id = idSchema.parse(form.get("id"));
+    const note = form.get("note");
+    const changed = await confirmOrderPaidByAdmin(
+      actor.id,
+      id,
+      typeof note === "string" ? note : "",
+    );
+    revalidatePath("/admin/orders");
+    revalidatePath(`/admin/orders/${id}`);
+    revalidatePath("/admin/payments");
+    revalidatePath(`/account/orders/${id}`);
+    return {
+      success: changed ? "الدفع اتأكد والطلب اتسلّم للمشتري" : "الطلب متأكد قبل كده",
+    };
+  } catch (error) {
+    return manualActionError(error);
   }
 }

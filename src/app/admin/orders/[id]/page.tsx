@@ -6,6 +6,8 @@ import { communityId } from "@/lib/community-rules";
 import { db } from "@/lib/db";
 import { orderStatusLabels } from "@/lib/order-snapshot";
 import { OrderChat } from "@/components/order-chat";
+import { ActionForm } from "@/components/action-form";
+import { confirmPaidAndDeliver, retryDelivery } from "../actions";
 
 const manualStatus = {
   SUBMITTED: "مستني المراجعة",
@@ -65,6 +67,12 @@ export default async function Page({
     },
   });
   if (!order || hiddenFromAdmin(user, order.createdAt)) notFound();
+  const canConfirm =
+    order.paymentProvider === "manual" &&
+    (order.status === "PENDING_PAYMENT" || order.status === "CANCELLED");
+  const undelivered =
+    order.status === "PAID" &&
+    (!order.items.length || order.items.some((i) => !i.deliveredAt));
   const pending =
     order.paymentRef?.startsWith("intent:") ||
     order.paymentRef?.startsWith("session:") ||
@@ -144,6 +152,36 @@ export default async function Page({
           {t("الإجراءات")}
         </Link>
       </div>
+      {canConfirm && (
+        <section className="card space-y-3 border-emerald-400 p-5">
+          <h2 className="text-lg font-bold">{t("الفلوس وصلتك؟")}</h2>
+          <p>
+            {t("لو المشتري حوّل {amount} على المحفظة أو إنستاباي وشفت التحويل بنفسك، أكّد هنا والمنتج هيتسلّم له على طول.", {
+              amount: money(order.total),
+            })}
+          </p>
+          {order.status === "CANCELLED" && (
+            <p className="text-amber-700">
+              {t("الطلب ده اتلغى. التأكيد هيرجّعه ويسلّمه لو المخزون لسه موجود.")}
+            </p>
+          )}
+          <ActionForm action={confirmPaidAndDeliver} button={t("استلمت الفلوس، أكّد وسلّم")}>
+            <input type="hidden" name="id" value={order.id} />
+            <label className="label">
+              {t("ملاحظة (اختياري، مثلاً رقم العملية)")}
+              <input className="input" name="note" maxLength={500} dir="auto" />
+            </label>
+          </ActionForm>
+        </section>
+      )}
+      {undelivered && (
+        <section className="card space-y-3 border-red-400 p-5">
+          <p className="font-bold text-red-700">{t("مدفوع من غير تسليم — محتاج مراجعة")}</p>
+          <ActionForm action={retryDelivery} button={t("إعادة التسليم")}>
+            <input type="hidden" name="id" value={order.id} />
+          </ActionForm>
+        </section>
+      )}
       <section className="card p-5">
         <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-[max-content_1fr]">
           {rows.map(([label, value]) => (
