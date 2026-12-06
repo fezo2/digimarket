@@ -5,6 +5,7 @@ import { unreadCounts } from "@/lib/chat";
 import { db } from "@/lib/db";
 import { sellerBalance } from "@/lib/ledger";
 import { frozenAmount } from "@/lib/dispute-balance";
+import { sellerSupportUnread } from "@/lib/support";
 import { SITE_NAME, SITE_NAME_EN } from "@/lib/config";
 import { portalHref, siteHref } from "@/lib/sites";
 import { logout } from "@/app/(auth)/actions";
@@ -32,7 +33,7 @@ export default async function SellerLayout({
   if (!user || !access) return children;
   const { seller, staff } = access;
   const can = (area: SellerArea) => canAccess(access, area);
-  const [unread, disputes, balance, frozen] = await Promise.all([
+  const [unread, disputes, balance, frozen, support] = await Promise.all([
     can("MESSAGES")
       ? unreadCounts(seller.userId, false, "seller").then((m) =>
           [...m.values()].filter((n) => n > 0).length,
@@ -45,9 +46,10 @@ export default async function SellerLayout({
       : 0,
     sellerBalance(seller.id),
     frozenAmount(seller.id, db),
+    can("MESSAGES") ? sellerSupportUnread(seller.id) : 0,
   ]);
   const storeUrl = siteHref("store", `/stores/${seller.slug}`);
-  const alerts = unread + disputes;
+  const alerts = unread + disputes + support;
 
   const brand = (
     <Link href="/seller" className="flex items-baseline gap-1.5 text-base font-extrabold whitespace-nowrap sm:text-lg">
@@ -73,7 +75,7 @@ export default async function SellerLayout({
       )}
       <div className="ms-auto flex items-center sm:gap-1">
         <Link
-          href={disputes ? "/seller/disputes" : can("MESSAGES") ? "/seller/messages" : sellerHome(access)}
+          href={support ? "/seller/support" : disputes ? "/seller/disputes" : can("MESSAGES") ? "/seller/messages" : sellerHome(access)}
           className="relative rounded-xl p-2 text-slate-600 hover:bg-slate-100"
           aria-label={t("التنبيهات")}
           title={t("التنبيهات")}
@@ -148,6 +150,7 @@ export default async function SellerLayout({
           { href: "/seller/messages", label: t("الرسائل"), icon: "chats", count: unread, area: "MESSAGES" },
           { href: "/seller/wallet", label: t("المالية"), icon: "finance", area: "FINANCE" },
           { href: "/seller/disputes", label: t("الشكاوى"), icon: "disputes", count: disputes, area: "ORDERS" },
+          { href: "/seller/support", label: t("الدعم"), icon: "support", count: support, area: "MESSAGES" },
           { href: "/seller/reviews", label: t("التقييمات"), icon: "reviews", area: "MESSAGES" },
           { href: "/seller/staff", label: t("الموظفين"), icon: "users", area: "OWNER" },
           { href: "/seller/settings", label: t("الإعدادات"), icon: "settings", area: "OWNER" },

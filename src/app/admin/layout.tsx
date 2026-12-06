@@ -2,6 +2,7 @@ import { i18n } from "@/lib/prefs";
 import { adminFrom, requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { PortalNav } from "@/components/portal-nav";
+import { adminSupportUnread } from "@/lib/support";
 
 export default async function AdminLayout({
   children,
@@ -12,7 +13,7 @@ export default async function AdminLayout({
   const admin = await requireAdmin();
   const from = adminFrom(admin);
   const weekAgo = new Date(Date.now() - 7 * 86400000);
-  const [kyc, products, payments, payouts, disputes, flagged, repay, affiliatePayouts] = await Promise.all([
+  const [kyc, products, payments, payouts, disputes, flagged, repay, affiliatePayouts, support] = await Promise.all([
     db.kycSubmission.count({ where: { status: "PENDING", submittedAt: from } }),
     db.product.count({ where: { status: "PENDING_REVIEW" } }),
     db.manualPayment.count({ where: { status: "SUBMITTED", createdAt: from } }),
@@ -28,6 +29,7 @@ export default async function AdminLayout({
       where: { status: "REFUNDED", refundPaidAt: null, createdAt: from },
     }),
     db.affiliatePayout.count({ where: { status: "REQUESTED", createdAt: from } }),
+    adminSupportUnread(),
   ]);
   return (
     <div className="flex min-h-[calc(100vh-4rem)] flex-col lg:flex-row">
@@ -56,6 +58,7 @@ export default async function AdminLayout({
               { href: "/admin/users", label: t("المستخدمين"), icon: "user" },
               { href: "/admin/sellers", label: t("التجار"), icon: "store" },
               { href: "/admin/kyc", label: t("طلبات التوثيق"), icon: "idcard", count: kyc },
+              { href: "/admin/support", label: t("الدعم"), icon: "support", count: support },
             ],
           },
           {
