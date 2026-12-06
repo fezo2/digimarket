@@ -2,7 +2,7 @@
 import { revalidatePath, revalidateTag } from "next/cache";
 import { CATALOG_TAG } from "@/lib/storefront";
 import { requireAdmin } from "@/lib/auth";
-import { catalogActionError, createCategory, moveProductCategory } from "@/lib/admin-catalog";
+import { catalogActionError, createCategory, deleteEmptyCategory, moveProductCategory } from "@/lib/admin-catalog";
 import type { ActionState } from "@/components/action-form";
 
 function refresh() {
@@ -35,4 +35,16 @@ export async function changeProductCategory(_: ActionState, form: FormData): Pro
   }
   refresh();
   return { success: changed ? "المنتج اتنقل للقسم الجديد" : "المنتج في القسم ده أصلاً" };
+}
+
+export async function removeCategory(form: FormData) {
+  const admin = await requireAdmin();
+  try {
+    await deleteEmptyCategory(admin.id, String(form.get("id") ?? ""));
+  } catch (error) {
+    // The button only shows for empty categories; a race just leaves it.
+    catalogActionError(error);
+    return;
+  }
+  refresh();
 }

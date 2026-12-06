@@ -92,6 +92,27 @@ export async function moveProductCategory(actorId: string, productId: string, ca
   return true;
 }
 
+// Only an empty category with no subcategories can go, so no product or
+// order loses its category.
+export async function deleteEmptyCategory(actorId: string, categoryId: string) {
+  z.string().min(1).max(100).parse(categoryId);
+  await activeAdmin(actorId);
+  const category = await db.category.findUnique({
+    where: { id: categoryId },
+    select: { nameAr: true, _count: { select: { products: true, children: true } } },
+  });
+  if (!category) throw new CatalogError("القسم مش موجود");
+  if (category._count.products || category._count.children)
+    throw new CatalogError("القسم فيه منتجات أو أقسام فرعية، انقلها الأول");
+  await db.$transaction([
+    db.category.delete({ where: { id: categoryId } }),
+    db.auditLog.create({
+      data: { actorId, action: "category.deleted", targetId: categoryId, data: JSON.stringify({ nameAr: category.nameAr }) },
+    }),
+  ]);
+  return true;
+}
+
 export function catalogActionError(error: unknown) {
   if (error instanceof CatalogError) return { error: error.message };
   if (error instanceof z.ZodError) return { error: error.issues[0]?.message ?? "راجع البيانات" };
