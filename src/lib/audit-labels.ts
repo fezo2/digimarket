@@ -21,6 +21,8 @@ const LABELS: Record<string, string> = {
   "product.approved": "قبول منتج",
   "product.rejected": "رفض منتج",
   "product.paused": "إيقاف منتج",
+  "product.category_changed": "نقل منتج لقسم تاني",
+  "category.created": "إضافة قسم",
   "product.resumed": "تشغيل منتج",
   "review.hidden": "إخفاء تقييم",
   "review.unhidden": "إظهار تقييم",
