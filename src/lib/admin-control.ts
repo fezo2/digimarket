@@ -233,6 +233,49 @@ export async function setSalesSuspended(
   });
 }
 
+// Admin switch for one product. "Paused" (status PAUSED) hides it from the
+// storefront and blocks checkout; the seller can't lift it, only an admin can.
+// Only live products are paused, so resuming never publishes an unreviewed draft.
+export async function setProductPaused(
+  actorId: string,
+  productId: string,
+  paused: boolean,
+  why = "",
+) {
+  id.parse(productId);
+  const note = paused ? z.string().trim().max(500, "السبب طويل أوي").parse(why) : "";
+  return db.$transaction(async (tx) => {
+    const actor = await adminActor(tx, actorId);
+    const product = await tx.product.findUnique({
+      where: { id: productId },
+      select: { sellerId: true, title: true, seller: { select: { userId: true } } },
+    });
+    if (!product) throw new AdminControlError("المنتج مش موجود");
+    allowed(actor, { userIds: [product.seller.userId] });
+    const changed = await tx.product.updateMany({
+      where: { id: productId, status: paused ? "ACTIVE" : "PAUSED" },
+      data: paused
+        ? { status: "PAUSED", reviewNote: note || null }
+        : { status: "ACTIVE", reviewNote: null },
+    });
+    if (!changed.count) return false;
+    await audit(
+      tx,
+      actorId,
+      paused ? "product.paused" : "product.resumed",
+      productId,
+      { title: product.title, ...(note ? { reason: note } : {}) },
+    );
+    await enqueueNotice(
+      tx,
+      product.sellerId,
+      paused ? "product.paused" : "product.resumed",
+      { productId, title: product.title },
+    );
+    return true;
+  });
+}
+
 export async function setPayoutsFrozen(
   actorId: string,
   sellerId: string,

@@ -141,7 +141,8 @@ export async function saveProduct(_: State, form: FormData): Promise<State> {
         }
         const imageUrl = newImage ?? old?.imageUrl ?? null;
         if (!imageUrl) throw new ProductError("ارفع صورة للمنتج");
-        const status = productSaveStatus(
+        // A product the admin paused stays paused whatever the seller saves.
+        const status = old?.status === "PAUSED" ? ("PAUSED" as const) : productSaveStatus(
           old,
           { ...v, imageUrl, deliveryContent: content, quantityDiscounts: v.discounts },
           v.intent,
@@ -176,8 +177,9 @@ export async function saveProduct(_: State, form: FormData): Promise<State> {
           instructions: v.instructions || null,
           minQty: v.minQty,
           maxQty: v.maxQty,
+          warrantyDays: v.warrantyDays,
           status,
-          reviewNote: null,
+          reviewNote: status === "PAUSED" ? old?.reviewNote ?? null : null,
         };
         const product = old
           ? await tx.product.update({ where: { id: old.id }, data })
@@ -282,6 +284,7 @@ export async function manageProduct(_: State, form: FormData): Promise<State> {
           instructions: p.instructions,
           minQty: p.minQty,
           maxQty: p.maxQty,
+          warrantyDays: p.warrantyDays,
           status: "DRAFT",
           salesEnabled: true,
           options: {

@@ -20,6 +20,8 @@ const LABELS: Record<string, string> = {
   "payout.rejected": "رفض طلب سحب",
   "product.approved": "قبول منتج",
   "product.rejected": "رفض منتج",
+  "product.paused": "إيقاف منتج",
+  "product.resumed": "تشغيل منتج",
   "review.hidden": "إخفاء تقييم",
   "review.unhidden": "إظهار تقييم",
   "seller.payout_account_changed": "تغيير حساب استلام الأرباح",

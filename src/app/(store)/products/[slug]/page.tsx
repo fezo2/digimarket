@@ -278,6 +278,16 @@ export default async function ProductPage({
                 <Icon name="bolt" className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
                 <span>{t(DELIVERY_LABEL[product.deliveryType])}</span>
               </li>
+              {product.warrantyDays !== null && (
+                <li className="flex items-start gap-3">
+                  <Icon name="shield" className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
+                  <span className="font-semibold">
+                    {product.warrantyDays > 0
+                      ? t("ضمان من التاجر: {n} يوم", { n: num(product.warrantyDays) })
+                      : t("المنتج ده من غير ضمان")}
+                  </span>
+                </li>
+              )}
               <li className="flex items-start gap-3">
                 <Icon name="shield" className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
                 <span>{t("التاجر متحقّق من هويته، وفلوسه بتتعلّق لحد ما تتأكد إن طلبك شغّال.")}</span>

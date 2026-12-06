@@ -9,6 +9,7 @@ import {
   resetUserTwoFactor,
   setAnnouncementActive,
   setPayoutsFrozen,
+  setProductPaused,
   setSalesSuspended,
   setSellerTerms,
   suspendUser,
@@ -91,6 +92,18 @@ export async function sellerSales(
     (a) =>
       setSalesSuspended(a, text(form, "sellerId"), suspend, text(form, "reason")),
     suspend ? "البيع اتوقف في المتجر" : "البيع رجع في المتجر",
+  );
+}
+
+export async function productPause(
+  _: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  const pause = flag(form, "pause");
+  return run(
+    (a) => setProductPaused(a, text(form, "productId"), pause, text(form, "reason")),
+    pause ? "المنتج اتوقف واختفى من الموقع" : "المنتج رجع يشتغل",
+    pause ? "المنتج مش نشط دلوقتي" : "المنتج مش موقوف",
   );
 }
 

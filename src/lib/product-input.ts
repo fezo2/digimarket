@@ -42,6 +42,12 @@ export const productInput = z
     instructions: z.string().trim().max(10000),
     minQty: z.coerce.number().int().min(1).max(10000),
     maxQty: z.coerce.number().int().min(1).max(10000),
+    warrantyDays: z
+      .string({ message: "اكتب مدة الضمان بالأيام (0 لو مفيش ضمان)" })
+      .trim()
+      .regex(/^\d{1,4}$/, "اكتب مدة الضمان بالأيام (0 لو مفيش ضمان)")
+      .transform(Number)
+      .refine((n) => n <= 3650, "مدة الضمان أقصاها 3650 يوم"),
     intent: z.enum(["DRAFT", "PENDING_REVIEW"]),
     options: z.array(option).max(20),
     discounts: z

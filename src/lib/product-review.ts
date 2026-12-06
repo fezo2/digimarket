@@ -13,6 +13,7 @@ type ReviewContent = Pick<
   | "instructions"
   | "minQty"
   | "maxQty"
+  | "warrantyDays"
 > & {
   options: {
     name: string;
@@ -45,6 +46,7 @@ function reviewSnapshot(product: ReviewContent) {
     instructions: product.instructions || null,
     minQty: product.minQty,
     maxQty: product.maxQty,
+    warrantyDays: product.warrantyDays,
     options: inDisplayOrder(product.options).map((option) => ({
       name: option.name,
       kind: option.kind,

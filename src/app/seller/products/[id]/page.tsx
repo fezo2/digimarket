@@ -45,8 +45,15 @@ export default async function EditProductPage({
           {t("المنتج اتحفظ")}
         </p>
       )}
-      {p.reviewNote && (
-        <p className="card bg-red-50 p-4">{t("سبب الرفض: ")}{p.reviewNote}</p>
+      {p.status === "PAUSED" ? (
+        <p className="card bg-red-50 p-4">
+          {t("الإدارة وقفت المنتج ده، ومش هيظهر للمشترين لحد ما الإدارة ترجّعه. ")}
+          {p.reviewNote && <>{t("السبب: ")}{p.reviewNote}</>}
+        </p>
+      ) : (
+        p.reviewNote && (
+          <p className="card bg-red-50 p-4">{t("سبب الرفض: ")}{p.reviewNote}</p>
+        )
       )}
       {p.deliveryType === "UNIQUE_CODES" && (
         <Link href={`/seller/products/${p.id}/stock`} className="btn-outline">
@@ -73,6 +80,7 @@ export default async function EditProductPage({
           instructions: p.instructions ?? "",
           minQty: p.minQty,
           maxQty: p.maxQty,
+          warrantyDays: p.warrantyDays,
           options: p.options.map((o) => ({
             name: o.name,
             kind: o.kind === "text" ? "text" : "select",

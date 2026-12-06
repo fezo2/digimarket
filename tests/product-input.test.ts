@@ -14,6 +14,7 @@ const valid = {
   instructions: "",
   minQty: "1",
   maxQty: "10",
+  warrantyDays: "30",
   intent: "PENDING_REVIEW",
   options: [],
   discounts: [],
@@ -126,6 +127,19 @@ test("select options need values and quantity discounts have unique thresholds",
     productInput.safeParse({ ...valid, minQty: 5, maxQty: 2 }).success,
     false,
   );
+});
+
+test("warranty period is required, whole days, 0 allowed", () => {
+  for (const warrantyDays of [undefined, "", " ", "-1", "1.5", "abc", "3651"])
+    assert.equal(
+      productInput.safeParse({ ...valid, warrantyDays }).success,
+      false,
+      String(warrantyDays),
+    );
+  const zero = productInput.safeParse({ ...valid, warrantyDays: "0" });
+  assert.equal(zero.success && zero.data.warrantyDays, 0);
+  const month = productInput.safeParse({ ...valid, warrantyDays: " 30 " });
+  assert.equal(month.success && month.data.warrantyDays, 30);
 });
 
 test("delivery and image links accept only HTTP(S) and text delivery needs content", () => {
