@@ -1,6 +1,8 @@
 import { i18n } from "@/lib/prefs";
 import { db } from "@/lib/db";
 import { updateCommission } from "../actions";
+import { ActionForm } from "@/components/action-form";
+import { addCategory } from "./actions";
 
 export async function generateMetadata() {
   return { title: (await i18n()).t("الأقسام والعمولات") };
@@ -17,6 +19,42 @@ export default async function CategoriesAdmin() {
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">{t("الأقسام والعمولات")}</h1>
       <p className="text-sm text-slate-600">{t("عمولة المنصة بتتحسب على كل بيعة حسب قسم المنتج، وبتتثبّت على الطلب وقت الشراء.")}</p>
+      <section className="card space-y-3 p-5">
+        <h2 className="font-bold">{t("إضافة قسم")}</h2>
+        <ActionForm action={addCategory} button={t("أضف القسم")}>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="label">
+              {t("الاسم بالعربي")}
+              <input name="nameAr" required maxLength={60} className="input" />
+            </label>
+            <label className="label">
+              {t("الاسم بالإنجليزي")}
+              <input name="nameEn" required maxLength={60} className="input" dir="ltr" />
+            </label>
+            <label className="label">
+              {t("جوا قسم")}
+              <select name="parentId" className="input" defaultValue="">
+                <option value="">{t("قسم رئيسي جديد")}</option>
+                {categories
+                  .filter((c) => !c.parentId)
+                  .map((c) => (
+                    <option key={c.id} value={c.id}>{cat(c)}</option>
+                  ))}
+              </select>
+            </label>
+            <div className="grid grid-cols-2 gap-3">
+              <label className="label">
+                {t("أيقونة (إيموجي، اختياري)")}
+                <input name="icon" maxLength={8} className="input" />
+              </label>
+              <label className="label">
+                {t("العمولة %")}
+                <input name="percent" type="number" step="0.5" min={0} max={50} required defaultValue={10} className="input" dir="ltr" />
+              </label>
+            </div>
+          </div>
+        </ActionForm>
+      </section>
       <div className="card divide-y divide-slate-100">
         {categories.map((c) => (
           <form key={c.id} action={updateCommission} className="flex flex-wrap items-center gap-3 p-4">

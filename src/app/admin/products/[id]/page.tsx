@@ -6,6 +6,8 @@ import { deliveryLabels, statusLabels } from "@/lib/product-input";
 import { SELLER_TIERS } from "@/lib/config";
 import { ReviewForm } from "../review-form";
 import { PauseForm } from "../pause-form";
+import { ActionForm } from "@/components/action-form";
+import { changeProductCategory } from "../../categories/actions";
 
 export default async function ProductReview({
   params,
@@ -34,7 +36,8 @@ export default async function ProductReview({
       deliveryType: true,
       supplier: true,
       supplierStock: true,
-      category: { select: { nameAr: true } },
+      categoryId: true,
+      category: { select: { nameAr: true, nameEn: true } },
       seller: { select: { storeName: true, type: true } },
       options: {
         orderBy: { sortOrder: "asc" },
@@ -45,6 +48,11 @@ export default async function ProductReview({
     },
   });
   if (!p) notFound();
+  const categories = await db.category.findMany({
+    orderBy: [{ parentId: "asc" }, { sortOrder: "asc" }],
+    select: { id: true, nameAr: true, nameEn: true, parentId: true },
+  });
+  const roots = categories.filter((c) => !c.parentId);
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">{p.title}</h1>
@@ -102,6 +110,27 @@ export default async function ProductReview({
         ))}
       </div>
       {p.status === "PENDING_REVIEW" && <ReviewForm id={p.id} />}
+      <section className="card space-y-3 p-6">
+        <h2 className="font-bold">{t("قسم المنتج")}</h2>
+        <ActionForm action={changeProductCategory} button={t("انقل المنتج")}>
+          <input type="hidden" name="productId" value={p.id} />
+          <label className="label">
+            {t("القسم")}
+            <select name="categoryId" className="input" defaultValue={p.categoryId}>
+              {roots.map((r) => (
+                <optgroup key={r.id} label={cat(r)}>
+                  <option value={r.id}>{cat(r)} {t("(عام)")}</option>
+                  {categories
+                    .filter((c) => c.parentId === r.id)
+                    .map((c) => (
+                      <option key={c.id} value={c.id}>{cat(c)}</option>
+                    ))}
+                </optgroup>
+              ))}
+            </select>
+          </label>
+        </ActionForm>
+      </section>
       {(p.status === "ACTIVE" || p.status === "PAUSED") && (
         <section className="card space-y-3 p-6">
           <h2 className="font-bold">{t("تشغيل المنتج")}</h2>
