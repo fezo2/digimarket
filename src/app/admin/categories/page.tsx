@@ -2,7 +2,7 @@ import { i18n } from "@/lib/prefs";
 import { db } from "@/lib/db";
 import { updateCommission } from "../actions";
 import { ActionForm } from "@/components/action-form";
-import { addCategory } from "./actions";
+import { addCategory, removeCategory } from "./actions";
 
 export async function generateMetadata() {
   return { title: (await i18n()).t("الأقسام والعمولات") };
@@ -12,7 +12,7 @@ export default async function CategoriesAdmin() {
   const { t, cat } = await i18n();
   const categories = await db.category.findMany({
     orderBy: [{ parentId: "asc" }, { sortOrder: "asc" }],
-    include: { parent: { select: { nameAr: true } }, _count: { select: { products: true } } },
+    include: { parent: { select: { nameAr: true } }, _count: { select: { products: true, children: true } } },
   });
 
   return (
@@ -82,6 +82,9 @@ export default async function CategoriesAdmin() {
               %
             </label>
             <button className="btn-outline">{t("حفظ")}</button>
+            {!c._count.products && !c._count.children && (
+              <button formAction={removeCategory} className="btn-danger">{t("احذف")}</button>
+            )}
           </form>
         ))}
       </div>

@@ -1431,4 +1431,6 @@ export const en: Record<string, string> = {
   "اكتب اسم القسم بالعربي": "Enter the Arabic name",
   "اكتب اسم القسم بالإنجليزي": "Enter the English name",
   "العمولة من 0 لـ 50%": "Commission must be 0 to 50%",
+  "احذف": "Delete",
+  "القسم فيه منتجات أو أقسام فرعية، انقلها الأول": "The category has products or subcategories; move them first",
 };

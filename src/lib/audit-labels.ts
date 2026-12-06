@@ -23,6 +23,7 @@ const LABELS: Record<string, string> = {
   "product.paused": "إيقاف منتج",
   "product.category_changed": "نقل منتج لقسم تاني",
   "category.created": "إضافة قسم",
+  "category.deleted": "حذف قسم فاضي",
   "product.resumed": "تشغيل منتج",
   "review.hidden": "إخفاء تقييم",
   "review.unhidden": "إظهار تقييم",

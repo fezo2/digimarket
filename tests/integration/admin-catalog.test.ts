@@ -53,6 +53,11 @@ test("admin adds a category and moves a product into it", async () => {
     assert.equal(moved.status, "ACTIVE");
     const logs = await db.auditLog.findMany({ where: { actorId: admin.id }, orderBy: { createdAt: "asc" } });
     assert.deepEqual(logs.map((l) => l.action), ["category.created", "product.category_changed"]);
+    await assert.rejects(catalog.deleteEmptyCategory(admin.id, child.id), /منتجات/);
+    await assert.rejects(catalog.deleteEmptyCategory(admin.id, root.id), /منتجات/);
+    const spare = await catalog.createCategory(admin.id, { nameAr: "فاضي", nameEn: `Empty ${key}`, parentId: root.id, percent: "10" });
+    assert.equal(await catalog.deleteEmptyCategory(admin.id, spare.id), true);
+    assert.equal(await db.category.findUnique({ where: { id: spare.id } }), null);
   } finally {
     await db.auditLog.deleteMany({ where: { actorId: { in: users } } });
     await db.user.deleteMany({ where: { id: { in: users } } });
