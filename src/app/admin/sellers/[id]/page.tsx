@@ -107,7 +107,10 @@ export default async function SellerDetail({
         {seller.payoutsFrozenAt && (
           <span className="badge bg-amber-50 text-amber-800">{t("السحب متجمّد")}</span>
         )}
-        <div className="ms-auto flex gap-2">
+        <div className="ms-auto flex flex-wrap gap-2">
+          <Link className="btn-primary" href={`/admin/support/${id}`}>
+            {t("ابعت رسالة للتاجر")}
+          </Link>
           <Link className="btn-outline" href={`/stores/${seller.slug}`}>
             {t("المتجر")}
           </Link>

@@ -22,6 +22,7 @@ export type NoticeEvent =
   | "product.rejected"
   | "product.paused"
   | "product.resumed"
+  | "support.message"
   | "stock.low"
   | "sales.suspended"
   | "sales.resumed"
@@ -38,6 +39,7 @@ const labels: Record<NoticeEvent, string> = {
   "product.rejected": "المنتج اترفض",
   "product.paused": "الإدارة وقفت منتج في متجرك",
   "product.resumed": "الإدارة رجّعت منتج في متجرك",
+  "support.message": "رسالة جديدة من دعم ديجي مصر",
   "stock.low": "مخزون المنتج قرب يخلص",
   "sales.suspended": "الإدارة وقفت البيع في متجرك",
   "sales.resumed": "الإدارة رجّعت البيع في متجرك",
@@ -83,7 +85,9 @@ function sendSoon() {
 }
 export function noticeText(event: NoticeEvent, raw: string) {
   const p = payloadSchema.parse(JSON.parse(raw));
-  const path = p.orderId
+  const path = event === "support.message"
+    ? "/seller/support"
+    : p.orderId
     ? "/seller/sales/" + encodeURIComponent(p.orderId)
     : p.productId
       ? "/seller/products/" + encodeURIComponent(p.productId)

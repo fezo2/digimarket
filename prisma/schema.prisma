@@ -188,6 +188,7 @@ model SellerProfile {
   replies        SellerReply[]
   staff          SellerStaff[]
   storeCategories StoreCategory[]
+  supportMessages SupportMessage[]
 }
 
 // A seller's own grouping of their products, shown as filters on their store
@@ -883,4 +884,21 @@ model ProductEvent {
 
   @@unique([productId, kind, visitor, day])
   @@index([createdAt, kind])
+}
+
+// Support chat between the platform admins and one store: one thread per
+// seller. readAt is set when the other side (seller for admin messages,
+// any admin for seller messages) opens the thread.
+model SupportMessage {
+  id        String        @id @default(cuid())
+  sellerId  String
+  seller    SellerProfile @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  senderId  String
+  fromAdmin Boolean
+  body      String
+  readAt    DateTime?
+  createdAt DateTime      @default(now())
+
+  @@index([sellerId, createdAt])
+  @@index([fromAdmin, readAt])
 }
