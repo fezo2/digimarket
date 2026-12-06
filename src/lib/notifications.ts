@@ -20,6 +20,8 @@ export type NoticeEvent =
   | "payout.rejected"
   | "product.approved"
   | "product.rejected"
+  | "product.paused"
+  | "product.resumed"
   | "stock.low"
   | "sales.suspended"
   | "sales.resumed"
@@ -34,6 +36,8 @@ const labels: Record<NoticeEvent, string> = {
   "payout.rejected": "طلب السحب اترفض",
   "product.approved": "المنتج اتوافق عليه",
   "product.rejected": "المنتج اترفض",
+  "product.paused": "الإدارة وقفت منتج في متجرك",
+  "product.resumed": "الإدارة رجّعت منتج في متجرك",
   "stock.low": "مخزون المنتج قرب يخلص",
   "sales.suspended": "الإدارة وقفت البيع في متجرك",
   "sales.resumed": "الإدارة رجّعت البيع في متجرك",

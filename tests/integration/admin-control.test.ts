@@ -115,6 +115,24 @@ test("admin account and seller controls against PostgreSQL", async (t) => {
       assert.equal(logs, 2);
     });
 
+    await t.test("pausing one product hides it until an admin resumes it", async () => {
+      await assert.rejects(control.setProductPaused(buyer.id, product.id, true), /غير مسموح/);
+      assert.equal(await control.setProductPaused(admin.id, product.id, true, "مخالف"), true);
+      assert.equal(await control.setProductPaused(admin.id, product.id, true), false);
+      assert.equal(await visible(), 0);
+      await assert.rejects(order());
+      const paused = await db.product.findUniqueOrThrow({ where: { id: product.id } });
+      assert.equal(paused.status, "PAUSED");
+      assert.equal(paused.reviewNote, "مخالف");
+      assert.equal(await control.setProductPaused(admin.id, product.id, false), true);
+      assert.equal(await visible(), 1);
+      const logs = await db.auditLog.findMany({
+        where: { targetId: product.id, action: { startsWith: "product." } },
+        orderBy: { createdAt: "asc" },
+      });
+      assert.deepEqual(logs.map((l) => l.action), ["product.paused", "product.resumed"]);
+    });
+
     await t.test("seller commission and hold override apply to new sales", async () => {
       await assert.rejects(
         control.setSellerTerms(admin.id, seller.id, { commission: "101", holdDays: "" }),

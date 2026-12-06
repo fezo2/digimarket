@@ -62,7 +62,7 @@ export default async function AdminLayout({
             title: t("المراجعة"),
             items: [
               { href: "/admin/disputes", label: t("الشكاوى"), icon: "disputes", count: disputes },
-              { href: "/admin/products", label: t("مراجعة المنتجات"), icon: "orders", count: products },
+              { href: "/admin/products", label: t("المنتجات"), icon: "orders", count: products },
               { href: "/admin/reviews", label: t("التقييمات"), icon: "reviews" },
               { href: "/admin/messages", label: t("الرسائل"), icon: "chats", count: flagged },
             ],

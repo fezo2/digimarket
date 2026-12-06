@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { deliveryLabels, statusLabels } from "@/lib/product-input";
 import { SELLER_TIERS } from "@/lib/config";
 import { ReviewForm } from "../review-form";
+import { PauseForm } from "../pause-form";
 
 export default async function ProductReview({
   params,
@@ -26,7 +27,9 @@ export default async function ProductReview({
       compareAtPrice: true,
       minQty: true,
       maxQty: true,
+      warrantyDays: true,
       status: true,
+      reviewNote: true,
       salesEnabled: true,
       deliveryType: true,
       supplier: true,
@@ -67,6 +70,14 @@ export default async function ProductReview({
         <p>
           {deliveryLabels[p.deliveryType]}{t(" — المخزون المتاح: ")}{p.supplier ? `${p.supplierStock ?? "?"} (ProdSeller)` : p._count.stock}
         </p>
+        <p>
+          {t("الضمان: ")}
+          {p.warrantyDays === null
+            ? t("مش محدد")
+            : p.warrantyDays > 0
+              ? t("{n} يوم", { n: p.warrantyDays })
+              : t("بدون ضمان")}
+        </p>
         <p>{t("المبيعات: ")}{p.salesEnabled ? t("شغالة") : t("متوقفة")}</p>
         {p.options.map((o) => (
           <div key={o.id}>
@@ -91,6 +102,22 @@ export default async function ProductReview({
         ))}
       </div>
       {p.status === "PENDING_REVIEW" && <ReviewForm id={p.id} />}
+      {(p.status === "ACTIVE" || p.status === "PAUSED") && (
+        <section className="card space-y-3 p-6">
+          <h2 className="font-bold">{t("تشغيل المنتج")}</h2>
+          {p.status === "PAUSED" ? (
+            <p className="rounded-xl bg-red-50 p-3 text-sm text-red-800">
+              {t("المنتج موقوف من الإدارة ومش ظاهر للمشترين. التاجر يقدر يعدّله بس مش يقدر يشغّله، فراجع المحتوى قبل ما تشغّله.")}
+              {p.reviewNote && <> {t("السبب: ")}{p.reviewNote}</>}
+            </p>
+          ) : (
+            <p className="text-sm text-slate-500">
+              {t("لو وقفته هيختفي من الموقع ومحدش هيقدر يشتريه لحد ما ترجّعه. الطلبات القديمة شغالة عادي.")}
+            </p>
+          )}
+          <PauseForm id={p.id} paused={p.status === "PAUSED"} withReason />
+        </section>
+      )}
     </div>
   );
 }

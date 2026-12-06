@@ -29,6 +29,7 @@ export type Defaults = {
   instructions: string;
   minQty: number;
   maxQty: number;
+  warrantyDays: number | null;
   options: Option[];
   discounts: Discount[];
 };
@@ -277,6 +278,25 @@ export function ProductForm({
             defaultValue={defaults?.maxQty ?? 10}
           />
         </div>
+      </div>
+      <div>
+        <label className="label" htmlFor="warrantyDays">
+          {t("مدة الضمان (بالأيام)")}
+        </label>
+        <input
+          id="warrantyDays"
+          name="warrantyDays"
+          type="number"
+          min={0}
+          max={3650}
+          required
+          className="input"
+          aria-describedby="warrantyHint"
+          defaultValue={defaults?.warrantyDays ?? ""}
+        />
+        <p id="warrantyHint" className="mt-1 text-sm text-slate-500">
+          {t("المدة اللي بتضمن فيها إن المنتج شغّال وبتبدّله لو وقف. اكتب 0 لو مفيش ضمان. بتظهر للمشتري في صفحة المنتج.")}
+        </p>
       </div>
       <div>
         <label className="label" htmlFor="instructions">

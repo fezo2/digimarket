@@ -310,6 +310,9 @@ model Product {
   salesEnabled    Boolean       @default(true)
   minQty          Int           @default(1)
   maxQty          Int           @default(10)
+  // Days the seller guarantees the product works; 0 = no warranty.
+  // Null only on products listed before it became required.
+  warrantyDays    Int?
   soldCount       Int           @default(0)
   positiveReviews Int           @default(0)
   negativeReviews Int           @default(0)

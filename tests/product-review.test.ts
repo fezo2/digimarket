@@ -18,6 +18,7 @@ function activeProduct(): ReviewProduct {
     instructions: null,
     minQty: 1,
     maxQty: 10,
+    warrantyDays: 30,
     options: [
       {
         name: "المدة",
@@ -115,6 +116,12 @@ const edits: [string, (product: ReviewProduct) => void][] = [
     "maximum quantity",
     (p) => {
       p.maxQty = 20;
+    },
+  ],
+  [
+    "warranty period",
+    (p) => {
+      p.warrantyDays = 7;
     },
   ],
   [
