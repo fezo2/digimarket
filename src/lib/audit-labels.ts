@@ -4,6 +4,7 @@ const LABELS: Record<string, string> = {
   "announcement.hidden": "إخفاء إعلان",
   "announcement.shown": "إظهار إعلان",
   "checkout_reminders.settings": "تعديل تذكير الدفع",
+  "site.support_url": "تعديل رابط دعم الزباين",
   "dispute.opened": "فتح شكوى",
   "dispute.resolved": "قرار شكوى",
   "kyc.approved": "قبول توثيق متجر",

@@ -15,6 +15,7 @@ import { HeaderSearchInput } from "./header-search-input";
 import { Suspense } from "react";
 import { MobileTabBar } from "./mobile-tab-bar";
 import { readCart } from "@/lib/cart";
+import { supportLink } from "@/lib/support-link";
 
 // Store header, laid out like the big digital-goods marketplaces: a thin
 // utility bar, then logo + catalog + search + account shortcuts (the only
@@ -22,7 +23,12 @@ import { readCart } from "@/lib/cart";
 export async function Header() {
   const { t, lang, cat } = await i18n();
   const { theme } = await getPrefs();
-  const [user, categories, cart] = await Promise.all([getCurrentUser(), storeCategories(), readCart()]);
+  const [user, categories, cart, support] = await Promise.all([
+    getCurrentUser(),
+    storeCategories(),
+    readCart(),
+    supportLink(),
+  ]);
   const unread = user
     ? [...(await unreadCounts(user.id, false, "buyer")).values()].reduce(
         (a, b) => a + b,
@@ -40,6 +46,12 @@ export async function Header() {
             {t("بيع على ")}{siteName}
           </Link>
           <Link href="/pages/terms" className="hover:text-yellow-300">{t("الشروط والأحكام")}</Link>
+          {support && (
+            <a href={support} target="_blank" rel="noopener" className="flex items-center gap-1 font-semibold text-white hover:text-yellow-300">
+              <Icon name="chat" className="h-3.5 w-3.5" />
+              {t("الدعم")}
+            </a>
+          )}
           <span className="ms-auto flex items-center gap-1">
             <Icon name="bolt" className="h-3.5 w-3.5 text-yellow-400" />
             {t("تسليم فوري بعد الدفع")}
