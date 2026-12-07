@@ -769,7 +769,22 @@ model SupplierSettings {
   usdRate   Int      @default(5500) // piasters per 1 USD
   multiplierBps Int @default(25000) // 25000 = store price is 2.5x the cost
   apiKey    String? // ProdSeller key saved from the admin panel; env is the fallback
+  // New supplier products are created on the store by the sync job.
+  autoImport Boolean @default(true)
+  // Claude API key for Arabic names of auto-added products; env ANTHROPIC_API_KEY is the fallback.
+  aiKey     String?
   updatedAt DateTime @updatedAt
+}
+
+// Every supplier product the auto-import has already handled (added, skipped
+// or there before it was turned on), so a product the admin deletes is not
+// added again.
+model SupplierKnownProduct {
+  supplier  String
+  productId String
+  seenAt    DateTime @default(now())
+
+  @@id([supplier, productId])
 }
 
 

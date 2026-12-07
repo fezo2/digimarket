@@ -10,9 +10,12 @@ import {
   prodsellerKey,
   type SupplierProduct,
 } from "@/lib/suppliers/prodseller";
+import { aiKey } from "@/lib/supplier-ai";
 import {
+  autoImportNow,
   importProducts,
   recategorize,
+  saveClaudeKey,
   saveKey,
   saveSettings,
   syncNow,
@@ -56,10 +59,43 @@ async function KeyForm({ current, saved }: { current: string; saved: boolean }) 
   );
 }
 
+async function ClaudeKeyForm({ current, saved }: { current: string; saved: boolean }) {
+  const { t } = await i18n();
+  return (
+    <section className="card space-y-3 p-5 text-sm">
+      <h2 className="font-bold">{t("مفتاح Claude للأسماء العربي")}</h2>
+      <p className="text-slate-500">
+        {current
+          ? `${t("المفتاح الحالي بينتهي بـ")} ${current.slice(-4)} · ${
+              saved ? t("محفوظ من هنا") : t("من إعدادات Vercel")
+            }`
+          : t("مفيش مفتاح: المنتجات الجديدة هتتضاف باسمها الإنجليزي من غير وصف عربي.")}
+      </p>
+      <p className="text-slate-500">
+        {t("Claude بيكتب الاسم العربي والملخص ونص الصورة لكل منتج جديد. اعمل مفتاح من platform.claude.com (API Keys). لو سبت الخانة فاضية وحفظت، المفتاح المحفوظ هنا هيتمسح.")}
+      </p>
+      <ActionForm action={saveClaudeKey} button={t("احفظ المفتاح")}>
+        <input
+          className="input"
+          name="aiKey"
+          type="password"
+          autoComplete="off"
+          dir="ltr"
+          placeholder="sk-ant-..."
+        />
+      </ActionForm>
+    </section>
+  );
+}
+
 export default async function Suppliers() {
   const { t, num, money, date } = await i18n();
   await requireAdmin();
-  const [key, settings] = await Promise.all([prodsellerKey(), supplierSettings()]);
+  const [key, settings, claudeKey] = await Promise.all([
+    prodsellerKey(),
+    supplierSettings(),
+    aiKey(),
+  ]);
   const keyForm = <KeyForm current={key} saved={Boolean(settings.apiKey)} />;
   if (!key)
     return (
@@ -146,6 +182,7 @@ export default async function Suppliers() {
       </section>
 
       {keyForm}
+      <ClaudeKeyForm current={claudeKey} saved={Boolean(settings.aiKey)} />
 
       <section className="card space-y-3 p-5">
         <h2 className="font-bold">{t("الإعدادات")}</h2>
@@ -171,6 +208,15 @@ export default async function Suppliers() {
               <input className="input" name="multiplier" type="number" step="0.01" min="1" defaultValue={settings.multiplierBps / 10000} required />
             </label>
           </div>
+          <label className="flex items-start gap-2 text-sm">
+            <input type="checkbox" name="autoImport" className="mt-1" defaultChecked={settings.autoImport} />
+            <span>
+              {t("ضيف منتجات ProdSeller الجديدة تلقائيًا")}
+              <span className="block text-xs text-slate-500">
+                {t("كل 10 دقايق: أي منتج جديد عند ProdSeller بيتضاف على المتجر ده باسم عربي وصورة بنفس الستايل وبنفس التسعيرة، وبيوصلك تنبيه على تليجرام. المنتجات اللي كانت موجودة قبل التشغيل بتفضل في القائمة اليدوية تحت، واللي تمسحه مش بيرجع تاني.")}
+              </span>
+            </span>
+          </label>
         </ActionForm>
         <p className="text-xs text-slate-500">
           {t(
@@ -178,6 +224,9 @@ export default async function Suppliers() {
           )}
         </p>
         <ActionForm action={syncNow} button={t("حدّث الأسعار والمخزون دلوقتي")} />
+        {settings.autoImport && (
+          <ActionForm action={autoImportNow} button={t("دوّر على منتجات جديدة دلوقتي")} />
+        )}
         <ActionForm action={recategorize} button={t("رتّب أقسام منتجات ProdSeller تلقائيًا")}>
           <p className="text-xs text-slate-500">
             {t("بيحط كل منتج مربوط في القسم المناسب لاسمه، وده بيلغي أي قسم غيّرته بإيدك.")}

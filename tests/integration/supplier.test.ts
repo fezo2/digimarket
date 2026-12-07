@@ -192,6 +192,7 @@ test("ProdSeller resale against PostgreSQL", async (t) => {
   } finally {
     globalThis.fetch = originalFetch;
     await db.supplierSettings.deleteMany({ where: { id: "prodseller" } });
+    await db.supplierKnownProduct.deleteMany({ where: { supplier: "prodseller" } });
     if (users.length) {
       await db.ledgerEntry.deleteMany({ where: { seller: { userId: { in: users } } } });
       await db.order.deleteMany({ where: { buyerId: { in: users } } });
