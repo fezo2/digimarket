@@ -3,6 +3,11 @@ import { securityHeaders } from "./src/lib/security";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Fonts for the pictures of auto-added supplier products (src/lib/supplier-image.tsx).
+  outputFileTracingIncludes: {
+    "/api/cron/[job]": ["./src/lib/fonts/**"],
+    "/admin/suppliers": ["./src/lib/fonts/**"],
+  },
   // Production builds never ship source maps to the browser.
   productionBrowserSourceMaps: false,
   async headers() {
