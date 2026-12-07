@@ -39,7 +39,7 @@ test("ProdSeller auto-import against PostgreSQL", async (t) => {
         id: "msg_1",
         type: "message",
         role: "assistant",
-        model: "claude-opus-5-5",
+        model: "claude-haiku-5-5",
         stop_reason: "end_turn",
         stop_sequence: null,
         usage: { input_tokens: 10, output_tokens: 10 },
