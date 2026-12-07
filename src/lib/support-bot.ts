@@ -6,6 +6,7 @@ import { formatEGP } from "./money";
 import { secretMatches } from "./security";
 import { siteHref, siteOrigins } from "./sites";
 import { orderStatusLabels } from "./order-snapshot";
+import { SITE_SETTINGS_ID } from "./support-link";
 import {
   clip,
   findOrderNumber,
@@ -29,8 +30,26 @@ export function supportBotToken() {
   return process.env.SUPPORT_BOT_TOKEN?.trim() || null;
 }
 
-export function supportAdminChat() {
-  return (process.env.SUPPORT_ADMIN_CHAT_ID || process.env.ADMIN_TELEGRAM_CHAT_ID || "").trim() || null;
+// Where buyer messages go: SUPPORT_ADMIN_CHAT_ID, else the chat saved from
+// the admin link, else ADMIN_TELEGRAM_CHAT_ID.
+export async function supportAdminChat() {
+  const env = process.env.SUPPORT_ADMIN_CHAT_ID?.trim();
+  if (env) return env;
+  const row = await db.siteSettings
+    .findUnique({ where: { id: SITE_SETTINGS_ID }, select: { supportAdminChat: true } })
+    .catch(() => null);
+  return row?.supportAdminChat || process.env.ADMIN_TELEGRAM_CHAT_ID?.trim() || null;
+}
+
+// The owner opens t.me/<bot>?start=admin_<code> once; the bot then saves
+// their chat as the admin chat. The code only shows on the admin page.
+export function adminLinkCode() {
+  const token = supportBotToken();
+  if (!token || !process.env.AUTH_SECRET) return null;
+  return createHmac("sha256", process.env.AUTH_SECRET)
+    .update("support-admin-link:" + token)
+    .digest("hex")
+    .slice(0, 32);
 }
 
 // Telegram echoes this in X-Telegram-Bot-Api-Secret-Token. Derived from the
@@ -249,10 +268,26 @@ async function fromAdmin(msg: TgMessage, admin: string, fetcher?: Fetcher) {
 export async function supportBotWebhook(secret: string | null, body: unknown, fetcher?: Fetcher) {
   const expected = supportWebhookSecret();
   if (!expected || !secretMatches(secret, expected)) return 401;
-  const admin = supportAdminChat();
   const parsed = updateSchema.safeParse(body);
   const msg = parsed.success ? parsed.data.message : undefined;
-  if (!admin || !msg || msg.chat.type !== "private" || !msg.from || msg.from.is_bot) return 200;
+  if (!msg || msg.chat.type !== "private" || !msg.from || msg.from.is_bot) return 200;
+  const code = adminLinkCode();
+  if (code && msg.text && secretMatches(msg.text.trim(), `/start admin_${code}`)) {
+    const chatId = String(msg.chat.id);
+    await db.siteSettings.upsert({
+      where: { id: SITE_SETTINGS_ID },
+      create: { id: SITE_SETTINGS_ID, supportAdminChat: chatId },
+      update: { supportAdminChat: chatId },
+    });
+    await send(chatId, "تمام ✅ حسابك اتسجّل. رسايل الزباين وتنبيهات التحويلات اليدوية هتوصلك هنا. عشان ترد على زبون اعمل Reply على رسالته.", fetcher);
+    return 200;
+  }
+  const admin = await supportAdminChat();
+  if (!admin) {
+    if (!msg.text?.startsWith("/start")) await send(msg.chat.id, "وصلتنا رسالتك ✅ هنرد عليك هنا في أسرع وقت.", fetcher);
+    else await send(msg.chat.id, "أهلاً بيك في دعم ديجي مصر 👋 اكتب رقم الطلب ومشكلتك وهنرد عليك هنا.", fetcher);
+    return 200;
+  }
   if (String(msg.chat.id) === admin) await fromAdmin(msg, admin, fetcher);
   else await fromBuyer(msg, admin, fetcher);
   return 200;
@@ -299,7 +334,8 @@ export async function supportBotStatus(fetcher?: Fetcher) {
     webhookUrl: info.url || null,
     lastError: info.last_error_message ?? null,
     pending: info.pending_update_count ?? 0,
-    admin: supportAdminChat(),
+    admin: await supportAdminChat(),
+    adminLink: bot.username && adminLinkCode() ? `https://t.me/${bot.username}?start=admin_${adminLinkCode()}` : null,
   };
 }
 
@@ -313,4 +349,13 @@ export async function connectSupportBot(fetcher?: Fetcher) {
     fetcher,
   );
   return res.ok ? { ok: true } : { ok: false, error: res.description ?? "تيليجرام رفض الطلب" };
+}
+
+// Owner alerts through the support bot, for when the main site bot has no
+// ADMIN_TELEGRAM_CHAT_ID. Never throws.
+export async function supportBotAlert(text: string, fetcher?: Fetcher) {
+  if (!supportBotToken()) return false;
+  const admin = await supportAdminChat().catch(() => null);
+  if (!admin) return false;
+  return (await send(admin, text, fetcher)).ok;
 }

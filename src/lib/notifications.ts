@@ -199,7 +199,11 @@ export async function sendNotifications(
 // admin has to work by hand (manual transfers). Never throws.
 export async function alertAdmin(text: string, fetcher: typeof fetch = fetch) {
   const chatId = process.env.ADMIN_TELEGRAM_CHAT_ID;
-  if (!chatId || !process.env.TELEGRAM_BOT_TOKEN) return false;
+  if (!chatId || !process.env.TELEGRAM_BOT_TOKEN) {
+    // No site-bot chat: use the buyer support bot, if the owner linked it.
+    const { supportBotAlert } = await import("./support-bot");
+    return supportBotAlert(text, fetcher);
+  }
   try {
     return (await telegramSend(chatId, text, fetcher)).ok;
   } catch {
