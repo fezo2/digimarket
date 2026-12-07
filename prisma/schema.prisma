@@ -924,6 +924,9 @@ model SupportMessage {
 model SiteSettings {
   id         String   @id
   supportUrl String?
+  // The owner's Telegram chat with the support bot, saved when they open the
+  // one-time admin link from /admin/buyer-support.
+  supportAdminChat String?
   updatedAt  DateTime @updatedAt
 }
 

@@ -1473,4 +1473,10 @@ export const en: Record<string, string> = {
   "لما تأكد أو ترفض تحويل يدوي، البوت بيبلّغ الزبون اللي سأل عن الطلب ده لوحده.": "When you confirm or reject a manual transfer, the bot tells the buyer who asked about that order.",
   "لازم تبعت /start للبوت من حسابك مرة واحدة عشان يقدر يبعتلك.": "Send /start to the bot once from your own account so it can message you.",
   "البوت اتربط بالموقع ✅ ابعتله /start من حسابك عشان تتأكد.": "Bot connected \u2705 Send it /start from your account to check.",
+  "البوت لسه مش عارف حسابك، فرسايل الزباين مش هتوصلك. افتح اللينك ده من تيليجرام بتاعك واضغط Start:": "The bot doesn't know your account yet, so buyer messages can't reach you. Open this link in your Telegram and press Start:",
+  "سجّل حسابي في البوت": "Link my Telegram account",
+  "رسايل الزباين بتوصل لحسابك على تيليجرام.": "Buyer messages reach your Telegram account.",
+  "غيّر الحساب": "Change account",
+  "كل تحويل يدوي جديد بيوصلك عليه تنبيه على تيليجرام، ومعاه لينك صفحة التحويلات.": "Every new manual transfer sends you a Telegram alert with a link to the transfers page.",
+  "تنبيه التحويلات اليدوية مقفول. سجّل حسابك في بوت الدعم من فوق، وهيوصلك تنبيه مع كل تحويل.": "Manual transfer alerts are off. Link your account to the support bot above to get an alert for each transfer.",
 };

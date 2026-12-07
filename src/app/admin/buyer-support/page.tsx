@@ -16,7 +16,9 @@ export default async function BuyerSupportPage() {
   const { t } = await i18n();
   await requireAdmin();
   const [saved, live, bot] = await Promise.all([savedSupportUrl(), supportLink(), supportBotStatus()]);
-  const alerts = !!(process.env.ADMIN_TELEGRAM_CHAT_ID && process.env.TELEGRAM_BOT_TOKEN);
+  const alerts =
+    !!(process.env.ADMIN_TELEGRAM_CHAT_ID && process.env.TELEGRAM_BOT_TOKEN) ||
+    (bot.configured && bot.tokenOk && !!bot.admin);
   return (
     <div className="max-w-2xl space-y-5">
       <div>
@@ -79,9 +81,23 @@ export default async function BuyerSupportPage() {
                 <span className="font-semibold text-amber-700">{t("مش متربط بالموقع")}</span>
               )}
             </p>
-            {!bot.admin && (
-              <p className="rounded-lg bg-amber-50 p-3">
-                {t("مفيش ADMIN_TELEGRAM_CHAT_ID، فرسايل الزباين مش هتوصل لحد. حطه في Vercel.")}
+            {!bot.admin ? (
+              <div className="space-y-2 rounded-lg bg-amber-50 p-3">
+                <p>{t("البوت لسه مش عارف حسابك، فرسايل الزباين مش هتوصلك. افتح اللينك ده من تيليجرام بتاعك واضغط Start:")}</p>
+                {bot.adminLink && (
+                  <a href={bot.adminLink} target="_blank" rel="noopener" className="btn-primary">
+                    {t("سجّل حسابي في البوت")}
+                  </a>
+                )}
+              </div>
+            ) : (
+              <p className="text-slate-500">
+                {t("رسايل الزباين بتوصل لحسابك على تيليجرام.")}{" "}
+                {bot.adminLink && (
+                  <a href={bot.adminLink} target="_blank" rel="noopener" className="font-semibold text-brand-600 hover:underline">
+                    {t("غيّر الحساب")}
+                  </a>
+                )}
               </p>
             )}
             {bot.lastError && (
@@ -94,7 +110,6 @@ export default async function BuyerSupportPage() {
               <li>{t("أي رسالة من زبون بتوصلك على تيليجرام ومعاها بيانات الطلب ولينك تأكيد التحويل.")}</li>
               <li>{t("عشان ترد على زبون اعمل Reply على رسالته في تيليجرام، والرد بيوصله من البوت.")}</li>
               <li>{t("لما تأكد أو ترفض تحويل يدوي، البوت بيبلّغ الزبون اللي سأل عن الطلب ده لوحده.")}</li>
-              <li>{t("لازم تبعت /start للبوت من حسابك مرة واحدة عشان يقدر يبعتلك.")}</li>
             </ul>
           </>
         )}
@@ -103,8 +118,8 @@ export default async function BuyerSupportPage() {
         <h2 className="font-bold">{t("تنبيه التحويلات اليدوية")}</h2>
         <p className="text-slate-500">
           {alerts
-            ? t("كل تحويل يدوي جديد بيوصلك عليه تنبيه على تيليجرام من بوت الموقع، ومعاه لينك صفحة التحويلات.")
-            : t("تنبيه التحويلات اليدوية على تيليجرام مقفول. حط ADMIN_TELEGRAM_CHAT_ID في Vercel عشان يوصلك تنبيه مع كل تحويل.")}
+            ? t("كل تحويل يدوي جديد بيوصلك عليه تنبيه على تيليجرام، ومعاه لينك صفحة التحويلات.")
+            : t("تنبيه التحويلات اليدوية مقفول. سجّل حسابك في بوت الدعم من فوق، وهيوصلك تنبيه مع كل تحويل.")}
         </p>
       </section>
     </div>

@@ -80,6 +80,20 @@ test("support bot relays buyer messages and admin replies", async () => {
     assert.equal(calls.length, 1);
     assert.equal(calls[0].body.chat_id, "9000");
 
+    // The owner links a new admin chat with the one-time code.
+    calls.length = 0;
+    const code = bot.adminLinkCode();
+    await bot.supportBotWebhook(secret, msg(`/start admin_${code}`, 9100), fetcher);
+    assert.equal(calls[0].body.chat_id, "9100");
+    const settings = await db.siteSettings.findUnique({ where: { id: "default" } });
+    assert.equal(settings?.supportAdminChat, "9100");
+    // SUPPORT_ADMIN_CHAT_ID unset: saved chat wins over ADMIN_TELEGRAM_CHAT_ID.
+    assert.equal(await bot.supportAdminChat(), "9100");
+    calls.length = 0;
+    await bot.supportBotWebhook(secret, msg("/start admin_wrong", 9200), fetcher);
+    assert.equal((await db.siteSettings.findUnique({ where: { id: "default" } }))?.supportAdminChat, "9100");
+    await db.siteSettings.update({ where: { id: "default" }, data: { supportAdminChat: null } });
+
     // Confirming the transfer tells the buyer.
     calls.length = 0;
     assert.equal(await bot.notifySupportChats(order.id, "confirmed", fetcher), 1);
