@@ -1,4 +1,5 @@
 import "server-only";
+import { revalidateTag } from "next/cache";
 import { z } from "zod";
 import { db } from "./db";
 import { deliverPaidOrder, lockOrder } from "./orders";
@@ -6,6 +7,10 @@ import { alertAdmin } from "./notifications";
 import { saveProductImageBytes } from "./product-image";
 import { slugify, uniqueSuffix } from "./slug";
 import { guessCategorySlug, supplierPrice } from "./supplier-pricing";
+import { writeListingCopy } from "./supplier-ai";
+import { renderSupplierImage } from "./supplier-image";
+import { siteOrigins } from "./sites";
+import { CATALOG_TAG } from "./storefront";
 import * as prodseller from "./suppliers/prodseller";
 import { SupplierError } from "./suppliers/prodseller";
 
@@ -24,6 +29,8 @@ export async function supplierSettings() {
       usdRate: 5500,
       multiplierBps: 25000,
       apiKey: null as string | null,
+      autoImport: true,
+      aiKey: null as string | null,
       updatedAt: new Date(0),
     }
   );
@@ -33,6 +40,7 @@ const settingsInput = z.object({
   sellerId: z.string().min(1, "اختار المتجر"),
   usdRate: z.coerce.number().min(1, "سعر الدولار مش صحيح").max(1000),
   multiplier: z.coerce.number().min(1, "مضاعف السعر لازم يكون 1 أو أكتر").max(20),
+  autoImport: z.boolean().default(true),
 });
 
 export async function saveSupplierSettings(
@@ -44,6 +52,7 @@ export async function saveSupplierSettings(
     sellerId: v.sellerId,
     usdRate: Math.round(v.usdRate * 100),
     multiplierBps: Math.round(v.multiplier * 10000),
+    autoImport: v.autoImport,
   };
   await db.$transaction(async (tx) => {
     if (!(await tx.sellerProfile.findUnique({ where: { id: v.sellerId } })))
@@ -87,6 +96,34 @@ export async function saveSupplierKey(actorId: string, key: string) {
       data: {
         actorId,
         action: apiKey ? "supplier.key_saved" : "supplier.key_removed",
+        targetId: SUPPLIER,
+      },
+    });
+  });
+  return true;
+}
+
+const aiKeyInput = z
+  .string()
+  .trim()
+  .min(20, "المفتاح قصير، انسخه كامل من Claude Console")
+  .max(300)
+  .regex(/^\S+$/, "المفتاح مينفعش يكون فيه مسافات");
+
+// Claude key for the Arabic names of auto-added products. Like the supplier
+// key, it is never logged or sent back to a page.
+export async function saveAiKey(actorId: string, key: string) {
+  const aiKey = key.trim() ? aiKeyInput.parse(key) : null;
+  await db.$transaction(async (tx) => {
+    await tx.supplierSettings.upsert({
+      where: { id: SUPPLIER },
+      create: { id: SUPPLIER, aiKey },
+      update: { aiKey },
+    });
+    await tx.auditLog.create({
+      data: {
+        actorId,
+        action: aiKey ? "supplier.ai_key_saved" : "supplier.ai_key_removed",
         targetId: SUPPLIER,
       },
     });
@@ -189,6 +226,162 @@ export async function importSupplierProducts(
   }
   // Fill in exact stock counts for the new products.
   if (created) await syncSupplierProducts().catch(() => 0);
+  return created;
+}
+
+// At most this many new products per run: each one waits on Claude and
+// renders a picture, and the job shares one short function run.
+const AUTO_IMPORT_PER_RUN = 2;
+
+// Adds products that are new at the supplier to the store, with an Arabic
+// name and summary, a picture in the cloudcart style and the usual price.
+// The first run only records what the supplier already has: those stay in
+// the manual list on the admin page. Every handled product is remembered, so
+// one the admin deletes is not added again.
+export async function autoImportNewProducts() {
+  const settings = await supplierSettings();
+  if (!settings.autoImport || !settings.sellerId) return 0;
+  if (!(await prodseller.prodsellerConfigured())) return 0;
+  const catalog = await prodseller.listProducts();
+  const known = new Set(
+    (
+      await db.supplierKnownProduct.findMany({
+        where: { supplier: SUPPLIER },
+        select: { productId: true },
+      })
+    ).map((k) => k.productId),
+  );
+  const remember = (ids: string[]) =>
+    ids.length
+      ? db.supplierKnownProduct.createMany({
+          data: ids.map((productId) => ({ supplier: SUPPLIER, productId })),
+          skipDuplicates: true,
+        })
+      : null;
+  if (!known.size) {
+    await remember(catalog.map((p) => p.id));
+    return 0;
+  }
+  const fresh = catalog.filter((p) => !known.has(p.id));
+  if (!fresh.length) return 0;
+  const linked = new Set(
+    (
+      await db.product.findMany({
+        where: { supplier: SUPPLIER, supplierProductId: { in: fresh.map((p) => p.id) } },
+        select: { supplierProductId: true },
+      })
+    ).map((p) => p.supplierProductId),
+  );
+  // Already on the store, or can't be sold instantly: nothing to add.
+  await remember(
+    fresh.filter((p) => linked.has(p.id) || p.needsEmail).map((p) => p.id),
+  );
+  const todo = fresh.filter(
+    (p) => !linked.has(p.id) && !p.needsEmail && p.priceMills > 0,
+  );
+  if (!todo.length) return 0;
+  const seller = await db.sellerProfile.findUnique({
+    where: { id: settings.sellerId },
+    select: { id: true, storeName: true },
+  });
+  if (!seller) return 0;
+  const categories = await db.category.findMany({
+    select: { id: true, slug: true },
+    orderBy: { sortOrder: "asc" },
+  });
+  const bySlug = new Map(categories.map((c) => [c.slug, c.id]));
+  const origin =
+    siteOrigins()?.store ?? process.env.APP_URL ?? "http://localhost:3000";
+  let created = 0;
+  // The cron function stops at 60 seconds; leave room for the rest.
+  const deadline = Date.now() + 30_000;
+  for (const p of todo.slice(0, AUTO_IMPORT_PER_RUN)) {
+    if (Date.now() > deadline) break;
+    // Recheck: an admin import or a second run may have added it meanwhile.
+    if (
+      await db.product.findFirst({
+        where: { supplier: SUPPLIER, supplierProductId: p.id },
+        select: { id: true },
+      })
+    )
+      continue;
+    const copy = await writeListingCopy(p);
+    if (!copy) continue; // Claude failed: try again next run.
+    const categoryId =
+      bySlug.get(guessCategorySlug(p.name)) ??
+      bySlug.get("productivity") ??
+      categories[0]?.id;
+    if (!categoryId) return created;
+    let imageUrl: string | null = null;
+    try {
+      const png = await renderSupplierImage({
+        brand: copy.brand,
+        subtitle: copy.subtitle,
+        color: copy.color,
+        store: /^cloud\s*cart$/i.test(seller.storeName) ? "CloudCart" : seller.storeName,
+      });
+      imageUrl = await saveProductImageBytes(seller.id, png, "image/png");
+    } catch (error) {
+      console.error("Supplier image failed", error);
+      imageUrl = await downloadImage(seller.id, p.imageUrl);
+    }
+    const summary = copy.summary.join("\n");
+    const original = p.description.trim();
+    const description =
+      [summary, original].filter(Boolean).join("\n\n").slice(0, 20000) ||
+      copy.title;
+    const product = await db.$transaction(async (tx) => {
+      const made = await tx.product.create({
+        data: {
+          sellerId: seller.id,
+          categoryId,
+          slug: `${slugify(p.name) || "product"}-${uniqueSuffix()}`,
+          title: copy.title,
+          description: description.length >= 10 ? description : `${copy.title} - ${p.name}`,
+          imageUrl,
+          price: supplierPrice({
+            costMills: p.priceMills,
+            usdRate: settings.usdRate,
+            multiplierBps: settings.multiplierBps,
+          }),
+          deliveryType: "UNIQUE_CODES",
+          instructions: "الكود أو بيانات الحساب بتظهر هنا على طول بعد الدفع.",
+          status: "ACTIVE",
+          minQty: 1,
+          maxQty: 10,
+          warrantyDays: copy.warrantyDays,
+          supplier: SUPPLIER,
+          supplierProductId: p.id,
+          supplierCostMills: p.priceMills,
+          supplierStock: p.stock,
+          supplierSyncedAt: new Date(),
+        },
+      });
+      await tx.supplierKnownProduct.createMany({
+        data: [{ supplier: SUPPLIER, productId: p.id }],
+        skipDuplicates: true,
+      });
+      await tx.auditLog.create({
+        data: {
+          actorId: "system",
+          action: "supplier.auto_imported",
+          targetId: made.id,
+          data: JSON.stringify({ supplierProductId: p.id, byAi: copy.byAi }),
+        },
+      });
+      return made;
+    });
+    created++;
+    await alertAdmin(
+      `🆕 منتج جديد من ProdSeller اتضاف على ${seller.storeName}:\n${product.title}\nالسعر: ${product.price / 100} ج.م\n${origin}/products/${product.slug}`,
+    ).catch(() => undefined);
+  }
+  if (created)
+    try {
+      revalidateTag(CATALOG_TAG);
+    } catch {
+      // Outside a request (tests): the catalogue cache expires on its own.
+    }
   return created;
 }
 
@@ -442,6 +635,9 @@ export async function runSupplierJob() {
       done++;
   await syncSupplierProducts().catch((e) =>
     console.error("Supplier sync failed", e),
+  );
+  await autoImportNewProducts().catch((e) =>
+    console.error("Supplier auto-import failed", e),
   );
   return done;
 }

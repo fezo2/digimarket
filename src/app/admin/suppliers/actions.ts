@@ -5,8 +5,10 @@ import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
 import {
   SupplierImportError,
+  autoImportNewProducts,
   importSupplierProducts,
   recategorizeSupplierProducts,
+  saveAiKey,
   saveSupplierKey,
   saveSupplierSettings,
   syncSupplierProducts,
@@ -35,6 +37,7 @@ export async function saveSettings(
       sellerId: text(form, "sellerId"),
       usdRate: text(form, "usdRate"),
       multiplier: text(form, "multiplier"),
+      autoImport: form.get("autoImport") === "on",
     });
     revalidatePath("/", "layout");
     revalidateTag(CATALOG_TAG);
@@ -98,6 +101,36 @@ export async function recategorize(): Promise<ActionState> {
     revalidatePath("/", "layout");
     revalidateTag(CATALOG_TAG);
     return { success: `اتنقل ${changed} منتج لقسمه الصح` };
+  } catch (error) {
+    return fail(error);
+  }
+}
+
+export async function saveClaudeKey(
+  _: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  const admin = await requireAdmin();
+  try {
+    const key = text(form, "aiKey");
+    await saveAiKey(admin.id, key);
+    return { success: key.trim() ? "مفتاح Claude اتحفظ" : "مفتاح Claude اتمسح" };
+  } catch (error) {
+    return fail(error);
+  }
+}
+
+export async function autoImportNow(): Promise<ActionState> {
+  await requireAdmin();
+  try {
+    const count = await autoImportNewProducts();
+    revalidatePath("/", "layout");
+    revalidateTag(CATALOG_TAG);
+    return {
+      success: count
+        ? `اتضاف ${count} منتج جديد`
+        : "مفيش منتجات جديدة دلوقتي",
+    };
   } catch (error) {
     return fail(error);
   }

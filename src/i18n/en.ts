@@ -1433,4 +1433,10 @@ export const en: Record<string, string> = {
   "العمولة من 0 لـ 50%": "Commission must be 0 to 50%",
   "احذف": "Delete",
   "القسم فيه منتجات أو أقسام فرعية، انقلها الأول": "The category has products or subcategories; move them first",
+  "مفتاح Claude للأسماء العربي": "Claude key for Arabic names",
+  "مفيش مفتاح: المنتجات الجديدة هتتضاف باسمها الإنجليزي من غير وصف عربي.": "No key: new products are added with their English name and no Arabic summary.",
+  "Claude بيكتب الاسم العربي والملخص ونص الصورة لكل منتج جديد. اعمل مفتاح من platform.claude.com (API Keys). لو سبت الخانة فاضية وحفظت، المفتاح المحفوظ هنا هيتمسح.": "Claude writes the Arabic name, summary and picture text for each new product. Create a key at platform.claude.com (API Keys). Saving an empty field removes the key saved here.",
+  "ضيف منتجات ProdSeller الجديدة تلقائيًا": "Add new ProdSeller products automatically",
+  "كل 10 دقايق: أي منتج جديد عند ProdSeller بيتضاف على المتجر ده باسم عربي وصورة بنفس الستايل وبنفس التسعيرة، وبيوصلك تنبيه على تليجرام. المنتجات اللي كانت موجودة قبل التشغيل بتفضل في القائمة اليدوية تحت، واللي تمسحه مش بيرجع تاني.": "Every 10 minutes, any new ProdSeller product is added to this store with an Arabic name, a picture in the same style and the same pricing, and you get a Telegram alert. Products that existed before this was turned on stay in the manual list below, and a product you delete is not added again.",
+  "دوّر على منتجات جديدة دلوقتي": "Check for new products now",
 };
