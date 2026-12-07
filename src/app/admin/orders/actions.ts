@@ -1,4 +1,6 @@
 "use server";
+import { after } from "next/server";
+import { notifySupportChats } from "@/lib/support-bot";
 import { requireAdmin } from "@/lib/auth";
 import { markRefundPaid, refundOrder, redeliverOrder } from "@/lib/wallet";
 import { idSchema, noteSchema } from "@/lib/wallet-validation";
@@ -110,6 +112,7 @@ export async function confirmPaidAndDeliver(
     revalidatePath(`/admin/orders/${id}`);
     revalidatePath("/admin/payments");
     revalidatePath(`/account/orders/${id}`);
+    if (changed) after(() => notifySupportChats(id, "confirmed"));
     return {
       success: changed ? "الدفع اتأكد والطلب اتسلّم للمشتري" : "الطلب متأكد قبل كده",
     };

@@ -1,5 +1,8 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
+import { db } from "@/lib/db";
+import { notifySupportChats } from "@/lib/support-bot";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
 import {
@@ -38,6 +41,12 @@ export async function handleManualPayment(
         ? await confirmManualPayment(actor.id, v.id, v.amount, v.note)
         : await rejectManualPayment(actor.id, v.id, v.note);
     revalidatePath("/admin/payments");
+    if (changed)
+      after(async () => {
+        const payment = await db.manualPayment.findUnique({ where: { id: v.id }, select: { orderId: true } });
+        if (payment)
+          await notifySupportChats(payment.orderId, v.decision === "confirm" ? "confirmed" : "rejected");
+      });
     return {
       success: changed
         ? v.decision === "confirm"

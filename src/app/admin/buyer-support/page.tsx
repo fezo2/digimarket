@@ -3,7 +3,8 @@ import { requireAdmin } from "@/lib/auth";
 import { ActionForm } from "@/components/action-form";
 import { savedSupportUrl, supportLink } from "@/lib/support-link";
 import { supportHandle, supportUrlForOrder } from "@/lib/support-link-rules";
-import { saveSupportLink } from "./actions";
+import { connectBot, saveSupportLink } from "./actions";
+import { supportBotStatus } from "@/lib/support-bot";
 
 export const dynamic = "force-dynamic";
 
@@ -14,7 +15,7 @@ export async function generateMetadata() {
 export default async function BuyerSupportPage() {
   const { t } = await i18n();
   await requireAdmin();
-  const [saved, live] = await Promise.all([savedSupportUrl(), supportLink()]);
+  const [saved, live, bot] = await Promise.all([savedSupportUrl(), supportLink(), supportBotStatus()]);
   const alerts = !!(process.env.ADMIN_TELEGRAM_CHAT_ID && process.env.TELEGRAM_BOT_TOKEN);
   return (
     <div className="max-w-2xl space-y-5">
@@ -58,6 +59,44 @@ export default async function BuyerSupportPage() {
           </>
         ) : (
           <p className="text-slate-500">{t("مفيش رابط دعم، فالزرار مش ظاهر.")}</p>
+        )}
+      </section>
+      <section className="card space-y-3 p-5 text-sm">
+        <h2 className="font-bold">{t("بوت الدعم")}</h2>
+        {!bot.configured ? (
+          <p className="text-slate-500">
+            {t("البوت لسه مش متوصّل. خد التوكن من @BotFather (أمر /token) وحطه في Vercel باسم SUPPORT_BOT_TOKEN، واعمل Redeploy، وارجع هنا.")}
+          </p>
+        ) : !bot.tokenOk ? (
+          <p className="rounded-lg bg-red-50 p-3 text-red-800">{t("التوكن اللي في SUPPORT_BOT_TOKEN غلط، تيليجرام رفضه.")}</p>
+        ) : (
+          <>
+            <p>
+              <span dir="ltr" className="font-semibold">@{bot.username}</span>{" · "}
+              {bot.connected ? (
+                <span className="font-semibold text-emerald-700">{t("متربط وشغال")}</span>
+              ) : (
+                <span className="font-semibold text-amber-700">{t("مش متربط بالموقع")}</span>
+              )}
+            </p>
+            {!bot.admin && (
+              <p className="rounded-lg bg-amber-50 p-3">
+                {t("مفيش ADMIN_TELEGRAM_CHAT_ID، فرسايل الزباين مش هتوصل لحد. حطه في Vercel.")}
+              </p>
+            )}
+            {bot.lastError && (
+              <p className="text-red-700" dir="ltr">{bot.lastError}</p>
+            )}
+            {!bot.connected && (
+              <ActionForm action={connectBot} button={t("اربط البوت بالموقع")} />
+            )}
+            <ul className="list-disc space-y-1 ps-5 text-slate-500">
+              <li>{t("أي رسالة من زبون بتوصلك على تيليجرام ومعاها بيانات الطلب ولينك تأكيد التحويل.")}</li>
+              <li>{t("عشان ترد على زبون اعمل Reply على رسالته في تيليجرام، والرد بيوصله من البوت.")}</li>
+              <li>{t("لما تأكد أو ترفض تحويل يدوي، البوت بيبلّغ الزبون اللي سأل عن الطلب ده لوحده.")}</li>
+              <li>{t("لازم تبعت /start للبوت من حسابك مرة واحدة عشان يقدر يبعتلك.")}</li>
+            </ul>
+          </>
         )}
       </section>
       <section className="card space-y-2 p-5 text-sm">
