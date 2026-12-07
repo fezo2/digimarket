@@ -58,7 +58,8 @@ export default async function AdminLayout({
               { href: "/admin/users", label: t("المستخدمين"), icon: "user" },
               { href: "/admin/sellers", label: t("التجار"), icon: "store" },
               { href: "/admin/kyc", label: t("طلبات التوثيق"), icon: "idcard", count: kyc },
-              { href: "/admin/support", label: t("الدعم"), icon: "support", count: support },
+              { href: "/admin/support", label: t("دعم التجار"), icon: "support", count: support },
+              { href: "/admin/buyer-support", label: t("دعم الزباين"), icon: "support" },
             ],
           },
           {

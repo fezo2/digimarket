@@ -3,6 +3,7 @@ import Link from "next/link";
 import { SITE_NAME, SITE_NAME_EN } from "@/lib/config";
 import { siteHref } from "@/lib/sites";
 import { storeCategories } from "@/lib/storefront";
+import { supportLink } from "@/lib/support-link";
 import { checkoutMethods, manualConfig, paymentKind } from "@/lib/payments/config";
 
 // The ways to pay that checkout offers right now, as short labels.
@@ -36,6 +37,7 @@ export async function Footer() {
   const { t, lang, cat } = await i18n();
   const categories = await storeCategories();
   const payments = paymentMethodLabels();
+  const support = await supportLink();
   const email = process.env.SUPPORT_EMAIL?.trim();
   // Digits only with the country code, e.g. 201xxxxxxxxx.
   const whatsapp = process.env.SUPPORT_WHATSAPP?.replace(/\D/g, "").replace(/^0/, "20");
@@ -55,6 +57,11 @@ export async function Footer() {
           </div>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <span className="font-bold text-slate-900">{t("محتاج مساعدة؟")}</span>
+            {support && (
+              <a href={support} target="_blank" rel="noopener" className="font-semibold text-brand-600 hover:underline">
+                {t("كلّم الدعم")}
+              </a>
+            )}
             {whatsapp && (
               <a href={`https://wa.me/${whatsapp}`} className="font-semibold text-brand-600 hover:underline" rel="noopener">
                 {t("واتساب")}

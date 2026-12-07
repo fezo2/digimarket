@@ -9,6 +9,8 @@ import { sendManualPayment, setPayFrom } from "./actions";
 import { autoPaymentSettings } from "@/lib/auto-payments";
 import { ChatRefresh } from "@/components/chat-refresh";
 import { CancelOrderButton } from "@/app/checkout/[id]/checkout-forms";
+import { supportLink } from "@/lib/support-link";
+import { supportHandle, supportUrlForOrder } from "@/lib/support-link-rules";
 
 export default async function ManualPayment({
   params,
@@ -35,6 +37,7 @@ export default async function ManualPayment({
   if (order.status !== "PENDING_PAYMENT" || order.manualPayment)
     redirect(`/account/orders/${id}`);
   const config = manualConfig();
+  const support = await supportLink();
   const auto = !!autoPaymentSettings().secret;
   const receiptForm = (
       <ActionForm
@@ -206,6 +209,14 @@ export default async function ManualPayment({
           {time(order.expiresAt)}
           {t("، بعدها الطلب بيتلغي. بعد ما تبعت، الإدارة بتراجع التحويل وبيوصلك المنتج على صفحة الطلب.")}
         </p>
+        {support && (
+          <p className="text-sm">
+            {t("بعد ما تبعت بيانات التحويل، ابعت رقم الطلب #{number} للدعم عشان نأكد الدفع أسرع:", { number: order.number })}{" "}
+            <a href={supportUrlForOrder(support, order.number)} target="_blank" rel="noopener" className="font-semibold text-brand-600 hover:underline" dir="ltr">
+              {supportHandle(support)}
+            </a>
+          </p>
+        )}
       </section>
       {receiptForm}
       <CancelOrderButton id={id} />

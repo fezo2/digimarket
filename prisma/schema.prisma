@@ -902,3 +902,12 @@ model SupportMessage {
   @@index([sellerId, createdAt])
   @@index([fromAdmin, readAt])
 }
+
+// Site-wide settings edited from the admin panel (one row, id = "default").
+// supportUrl: where buyers reach support, usually a Telegram bot
+// (https://t.me/<bot>). Empty falls back to the SUPPORT_TELEGRAM env var.
+model SiteSettings {
+  id         String   @id
+  supportUrl String?
+  updatedAt  DateTime @updatedAt
+}

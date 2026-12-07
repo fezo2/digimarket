@@ -9,6 +9,8 @@ import { releaseExpiredOrders } from "@/lib/orders";
 import { orderStatusLabels } from "@/lib/order-snapshot";
 import { CopyCode, PaymentPolling } from "./delivery-controls";
 import { CancelOrderButton } from "@/app/checkout/[id]/checkout-forms";
+import { supportLink } from "@/lib/support-link";
+import { supportUrlForOrder } from "@/lib/support-link-rules";
 
 export default async function OrderPage({
   params,
@@ -36,6 +38,8 @@ export default async function OrderPage({
     },
   });
   if (!order) notFound();
+  const support = await supportLink();
+  const supportHref = support ? supportUrlForOrder(support, order.number) : null;
   // Fetch secrets only after confirming ownership, payment AND delivery.
   const delivered =
     order.status === "PAID"
@@ -72,9 +76,19 @@ export default async function OrderPage({
         </p>
       )}
       {order.manualPayment?.status === "SUBMITTED" && (
-        <p className="rounded-xl bg-amber-50 p-4">
-          {t("بنراجع التحويل بتاعك. أول ما الإدارة تأكده المنتج هيظهر هنا.")}
-        </p>
+        <div className="space-y-3 rounded-xl bg-amber-50 p-4">
+          <p>{t("بنراجع التحويل بتاعك. أول ما الإدارة تأكده المنتج هيظهر هنا.")}</p>
+          {supportHref && (
+            <>
+              <p className="text-sm">
+                {t("عشان نأكده أسرع، ابعت رقم الطلب #{number} للدعم.", { number: order.number })}
+              </p>
+              <a href={supportHref} target="_blank" rel="noopener" className="btn-primary">
+                {t("ابعت رقم الطلب للدعم")}
+              </a>
+            </>
+          )}
+        </div>
       )}
       {order.manualPayment?.status === "REJECTED" && (
         <p className="rounded-xl bg-red-50 p-4 whitespace-pre-wrap">
@@ -91,7 +105,17 @@ export default async function OrderPage({
         </>
       )}
       {order.status === "CANCELLED" && !order.manualPayment && (
-        <p>{t("الطلب اتلغى. لو كنت دفعت، استنى تأكيد الدفع أو كلّم الدعم.")}</p>
+        <p>
+          {t("الطلب اتلغى. لو كنت دفعت، استنى تأكيد الدفع أو كلّم الدعم.")}
+          {supportHref && (
+            <>
+              {" "}
+              <a href={supportHref} target="_blank" rel="noopener" className="font-semibold text-brand-600 hover:underline">
+                {t("ابعت رقم الطلب للدعم")}
+              </a>
+            </>
+          )}
+        </p>
       )}
       {order.items.map((item) => {
         const content = delivered.find((d) => d.id === item.id);
@@ -151,6 +175,14 @@ export default async function OrderPage({
       <PurchaseFeedback orderId={id} userId={user.id} />
       {["PAID", "REFUNDED"].includes(order.status) && (
         <OrderChat orderId={id} userId={user.id} />
+      )}
+      {supportHref && order.manualPayment?.status !== "SUBMITTED" && (
+        <p className="text-sm text-slate-500">
+          {t("مشكلة في الطلب؟")}{" "}
+          <a href={supportHref} target="_blank" rel="noopener" className="font-semibold text-brand-600 hover:underline">
+            {t("كلّم الدعم")}
+          </a>
+        </p>
       )}
       <Link href="/account" className="btn-outline">
         {t("كل طلباتي")}

@@ -5,6 +5,8 @@ import type { Metadata } from "next";
 import { FAQ_PAGE, FAQS, POLICIES_UPDATED, POLICY_PAGES } from "@/content/policies";
 import { Breadcrumbs } from "@/components/store-ui";
 import { absolute, jsonLd, localized } from "@/lib/seo";
+import { supportLink } from "@/lib/support-link";
+import { supportHandle } from "@/lib/support-link-rules";
 
 type Props = { params: Promise<{ page: string }> };
 
@@ -37,6 +39,7 @@ export default async function InfoPage({ params }: Props) {
   if (!page) notFound();
   const sections = slug === "faq" ? [] : POLICY_PAGES[slug].sections;
   const support = process.env.SUPPORT_EMAIL?.trim();
+  const bot = await supportLink();
 
   const structured = [
     {
@@ -106,6 +109,17 @@ export default async function InfoPage({ params }: Props) {
                     </div>
                   </section>
                 ))}
+              {slug === "contact" && bot && (
+                <section>
+                  <h2 className="mb-2 text-lg font-bold">{t("الدعم الفوري")}</h2>
+                  <p className="leading-8 text-slate-700">
+                    {t("أسرع طريقة توصلنا: ابعت رسالتك ورقم الطلب لو عندك واحد على")}{" "}
+                    <a href={bot} target="_blank" rel="noopener" className="font-semibold text-brand-600 hover:underline" dir="ltr">
+                      {supportHandle(bot)}
+                    </a>
+                  </p>
+                </section>
+              )}
               {slug === "contact" && support && (
                 <section>
                   <h2 className="mb-2 text-lg font-bold">{t("الإيميل")}</h2>
