@@ -99,11 +99,10 @@ export async function writeListingCopy(product: {
   if (!key) return plainCopy(product.name);
   try {
     const client = new Anthropic({ apiKey: key, timeout: 20_000, maxRetries: 0 });
-    const response = await client.beta.messages.create({
-      model: "claude-opus-5-5",
-      max_tokens: 4000,
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
+    // Haiku: the cheapest model is plenty for a short listing.
+    const response = await client.messages.create({
+      model: "claude-haiku-5-5",
+      max_tokens: 1500,
       output_config: {
         effort: "low",
         format: { type: "json_schema", schema: jsonSchema },
@@ -112,7 +111,7 @@ export async function writeListingCopy(product: {
       messages: [
         {
           role: "user",
-          content: `Supplier product name: ${product.name}\n\nSupplier description:\n${product.description.slice(0, 6000) || "(none)"}`,
+          content: `Supplier product name: ${product.name}\n\nSupplier description:\n${product.description.slice(0, 3000) || "(none)"}`,
         },
       ],
     });
