@@ -926,3 +926,18 @@ model SiteSettings {
   supportUrl String?
   updatedAt  DateTime @updatedAt
 }
+
+// People who wrote to the buyer support bot (SUPPORT_BOT_TOKEN). chatId is
+// the Telegram private chat; orderNumber the last order they asked about,
+// so a confirmed or rejected manual transfer can be told to them.
+model SupportChat {
+  chatId      String   @id
+  name        String?
+  username    String?
+  orderNumber Int?
+  ackedAt     DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([orderNumber])
+}
