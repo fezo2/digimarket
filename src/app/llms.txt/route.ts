@@ -5,7 +5,8 @@ import { catalogCache, storeCategories } from "@/lib/storefront";
 import { SITE_NAME, SITE_NAME_EN } from "@/lib/config";
 import { paymentKind } from "@/lib/payments/config";
 import { absolute, describe } from "@/lib/seo";
-import { FAQS, POLICY_PAGES } from "@/content/policies";
+import { BRAND_NOTE, FAQS, POLICY_PAGES } from "@/content/policies";
+import { GUIDES } from "@/content/guides";
 
 // /llms.txt (llmstxt.org): a plain summary of the store for AI assistants
 // such as ChatGPT, Perplexity, Gemini and Claude, so their answers about
@@ -37,6 +38,8 @@ export async function GET() {
     "",
     `> ${POLICY_PAGES.about.description.en}`,
     "",
+    BRAND_NOTE.en,
+    "",
     "Egyptian marketplace for digital products: AI and streaming subscriptions, software license keys, gift cards and game top-ups.",
     "Every seller passes identity verification (KYC) before selling. Delivery is instant and automatic after payment.",
     `Prices are in Egyptian pounds (EGP). Payment by ${paymentKind() === "cards" ? "card, mobile wallet or InstaPay" : "mobile wallet or InstaPay"}. Buyers can open a dispute if an item does not work.`,
@@ -57,6 +60,9 @@ export async function GET() {
         `${egp(p.price)}, sold by ${p.seller.storeName}. ${describe(p.description, 140)}`,
       ),
     ),
+    "",
+    "## Buyer guides",
+    ...GUIDES.map((g) => link(g.title.en, `/guides/${g.slug}?lang=en`, g.description.en)),
     "",
     "## Help and policies",
     ...Object.entries(POLICY_PAGES).map(([slug, page]) =>

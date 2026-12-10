@@ -1485,4 +1485,8 @@ export const en: Record<string, string> = {
   "المصدر": "Source",
   "طلبات مدفوعة": "Paid orders",
   "{ai} من {all} طلب مدفوع. كتير من زيارات الذكاء الاصطناعي بتوصل من غير مصدر، فالرقم الحقيقي غالباً أكبر.": "{ai} of {all} paid orders. Many AI visits arrive without a source, so the real number is likely higher.",
+  "أدلة الشراء": "Buying guides",
+  "ازاي تشتري اشتراكات ChatGPT وClaude ونتفليكس وشحن الألعاب في مصر بالجنيه وبفودافون كاش أو InstaPay.": "How to buy ChatGPT, Claude, Netflix and game top-ups in Egypt in EGP with Vodafone Cash or InstaPay.",
+  "المنتجات المتاحة دلوقتي": "Available now",
+  "أدلة تانية": "More guides",
 };

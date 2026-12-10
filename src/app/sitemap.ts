@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { listedProduct } from "@/lib/catalog";
 import { catalogCache } from "@/lib/storefront";
 import { absolute, absoluteUrl, englishPath } from "@/lib/seo";
+import { GUIDES, GUIDES_UPDATED } from "@/content/guides";
 
 // Built per request: the build machine may not reach the database.
 export const dynamic = "force-dynamic";
@@ -57,6 +58,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: absolute(`/stores/${encodeURIComponent(s.slug)}`),
       changeFrequency: "weekly" as const,
       priority: 0.5,
+    })),
+    { url: absolute("/guides"), changeFrequency: "weekly" as const, priority: 0.6 },
+    ...GUIDES.map((g) => ({
+      url: absolute(`/guides/${g.slug}`),
+      lastModified: new Date(GUIDES_UPDATED),
+      changeFrequency: "weekly" as const,
+      priority: 0.7,
     })),
     ...INFO_PAGES.map((page) => ({ url: absolute(`/pages/${page}`), priority: 0.3 })),
   ];

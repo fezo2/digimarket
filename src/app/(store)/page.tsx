@@ -1,3 +1,4 @@
+import { BRAND_NOTE, POLICY_PAGES } from "@/content/policies";
 import { i18n } from "@/lib/prefs";
 import Link from "next/link";
 import { siteHref } from "@/lib/sites";
@@ -43,6 +44,9 @@ const STRUCTURED = [
     alternateName: SITE_NAME_EN,
     url: absolute("/"),
     logo: absolute("/logo.png"),
+    description: POLICY_PAGES.about.description.en,
+    disambiguatingDescription: BRAND_NOTE.en,
+    areaServed: "EG",
   },
 ];
 
