@@ -108,6 +108,7 @@ export async function Footer() {
           <ul className="space-y-2">
             <li><Link href="/pages/about" className="hover:text-brand-600">{t("من نحن")}</Link></li>
             <li><Link href="/pages/faq" className="hover:text-brand-600">{t("الأسئلة الشائعة")}</Link></li>
+            <li><Link href="/guides" className="hover:text-brand-600">{t("أدلة الشراء")}</Link></li>
             <li><Link href="/pages/contact" className="hover:text-brand-600">{t("تواصل معانا")}</Link></li>
             <li><Link href="/pages/privacy" className="hover:text-brand-600">{t("سياسة الخصوصية")}</Link></li>
           </ul>

@@ -15,6 +15,14 @@ export type Faq = { q: Text; a: Text };
 
 export const POLICIES_UPDATED = "2026-10-30";
 
+// AI assistants confuse the brand with digiegypt.com, an unrelated web
+// agency (OpenAEO audit, 2026-12-10). Said on the about page, in llms.txt
+// and in the home page's Organization data.
+export const BRAND_NOTE: Text = {
+  ar: "ديجي مصر (Digiegy) موقعه digiegy.com، وهو سوق للمنتجات الرقمية. مالوش أي علاقة بموقع digiegypt.com أو بأي شركة تصميم مواقع أو استضافة بنفس الاسم.",
+  en: "Digiegy (ديجي مصر) lives at digiegy.com and is a digital products marketplace. It is not related to digiegypt.com or to any web design or hosting company with a similar name.",
+};
+
 export const POLICY_PAGES: Record<string, PolicyPage> = {
   about: {
     title: { ar: "من نحن", en: "About us" },
@@ -34,6 +42,7 @@ export const POLICY_PAGES: Record<string, PolicyPage> = {
             ar: "إحنا مش بنبيع المنتجات بنفسنا. كل منتج بيعرضه تاجر مستقل، وإحنا بنوفّر المنصة، والدفع الآمن، والتسليم الفوري، وحل المشاكل بين الطرفين.",
             en: "We do not sell the products ourselves. Each product is listed by an independent seller; we provide the platform, safe payment, instant delivery and dispute resolution.",
           },
+          BRAND_NOTE,
         ],
       },
       {
