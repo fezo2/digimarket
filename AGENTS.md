@@ -14,6 +14,7 @@ Multi-vendor marketplace for digital products in Egypt. Read `README.md` first.
 - Private files (KYC documents, product files) go through `src/lib/storage.ts`, never `public/`.
 - Secret content (stock codes, `deliveryContent`) must never be sent to a page unless the viewer is the owning seller, an admin, or a buyer of a paid order item that contains it.
 - Schema changes: edit `prisma/schema.prisma`, then `npx prisma migrate dev --name <change>` and commit the migration folder.
+- AI search visibility (AEO/GEO) audits: follow `.claude/skills/openaeo/SKILL.md`; write its output under `aeo/`. AI-assistant visits are tracked in `src/lib/ai-referral.ts`.
 
 ## Before opening a PR
 

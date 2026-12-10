@@ -4,6 +4,7 @@ import { LANG_HEADER, PATH_HEADER, siteForHost, siteForPath, siteOrigins } from 
 import { contentSecurityPolicy } from "@/lib/csp";
 import { corsVerdict } from "@/lib/cors";
 import { AFFILIATE_COOKIE, AFFILIATE_COOKIE_DAYS, normalizeRefCode } from "@/lib/affiliate-rules";
+import { AI_COOKIE, AI_COOKIE_DAYS, aiSourceOf } from "@/lib/ai-referral";
 
 const PROTECTED = ["/account", "/seller", "/admin"];
 
@@ -34,6 +35,7 @@ export async function middleware(req: NextRequest) {
       secure: process.env.NODE_ENV === "production",
     });
   rememberReferral(req, res);
+  rememberAiSource(req, res);
   return res;
 }
 
@@ -55,6 +57,21 @@ function rememberReferral(req: NextRequest, res: NextResponse) {
     secure: req.nextUrl.protocol === "https:",
     path: "/",
     maxAge: AFFILIATE_COOKIE_DAYS * 86400,
+  });
+}
+
+// A visit from an AI assistant (ChatGPT, Perplexity, ...) is remembered for
+// 30 days and saved on the buyer's next orders; see lib/ai-referral.
+function rememberAiSource(req: NextRequest, res: NextResponse) {
+  if (siteForHost(req.headers.get("host")) !== "store") return;
+  const source = aiSourceOf(req.headers.get("referer"), req.nextUrl.searchParams.get("utm_source"));
+  if (!source || req.cookies.get(AI_COOKIE)?.value === source) return;
+  res.cookies.set(AI_COOKIE, source, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: req.nextUrl.protocol === "https:",
+    path: "/",
+    maxAge: AI_COOKIE_DAYS * 86400,
   });
 }
 

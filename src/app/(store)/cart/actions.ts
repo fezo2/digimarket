@@ -2,6 +2,7 @@
 
 import { cookies, headers } from "next/headers";
 import { AFFILIATE_COOKIE } from "@/lib/affiliate-rules";
+import { AI_COOKIE } from "@/lib/ai-referral";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -54,6 +55,7 @@ export async function checkoutCartLine(lineId: string) {
         buyerIp: ip || undefined,
         buyerCountry: country || undefined,
         affiliateCode: (await cookies()).get(AFFILIATE_COOKIE)?.value,
+        aiSource: (await cookies()).get(AI_COOKIE)?.value,
       })
     ).id;
   } catch (error) {

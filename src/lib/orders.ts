@@ -9,6 +9,7 @@ import { formatEGP } from "./money";
 import { readOrderSnapshot } from "./order-snapshot";
 import { SELLER_TIERS } from "./config";
 import { earnAffiliateCommission, referralFor } from "./affiliate";
+import { normalizeAiSource } from "./ai-referral";
 
 export class OrderError extends Error {}
 type Tx = Prisma.TransactionClient;
@@ -22,6 +23,8 @@ const orderInput = z.object({
   buyerCountry: z.string().max(8).optional(),
   // The visitor's ref cookie; checked against the fraud rules below.
   affiliateCode: z.string().max(40).optional(),
+  // The AI assistant that sent the visitor, from the dm_ai cookie.
+  aiSource: z.string().max(20).optional(),
 });
 
 export async function lockOrder(tx: Tx, id: string) {
@@ -190,6 +193,7 @@ export async function createOrder(input: z.input<typeof orderInput>) {
         affiliateId: referral?.affiliateId,
         buyerIp: v.buyerIp,
         buyerCountry: v.buyerCountry,
+        aiSource: normalizeAiSource(v.aiSource),
         subtotal: q.subtotal,
         discount: q.subtotal - q.total,
         total: q.total,

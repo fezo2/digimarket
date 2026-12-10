@@ -94,6 +94,13 @@ npm run test:integration
 - اختبارات التكامل بتغطي الصلاحيات والصور الخاصة، حد الرسائل والتزامن، عدادات التقييمات، فتح الشكاوى بالتوازي، السحب مع التجميد، عدم تكرار الاسترداد، ومنع الشكاوى بعد ٣ قرارات رفض خلال ٩٠ يوم.
 
 
+## الظهور في إجابات الذكاء الاصطناعي (OpenAEO)
+
+- مهارة [OpenAEO](https://github.com/wespreadjam/openaeo) (MIT، نسخة `c2ceed6`) موجودة في `.claude/skills/openaeo`. اطلب من Claude Code في الريبو: «شغّل OpenAEO audit لـ digiegy.com». بيبني أسئلة المشترين، يجمع إجابات ChatGPT وGemini وPerplexity وClaude، يحسب ظهورنا قصاد المنافسين، ويطلع قائمة إصلاحات في مجلد `aeo/`. السكربتات Python من غير مكتبات، ومفيش مفاتيح API.
+- التتبع: زيارة جاية من ChatGPT / Perplexity / Gemini / Copilot / Claude (بالـ referrer أو `utm_source`) بتتسجل في كوكي `dm_ai` لمدة ٣٠ يوم وبتتحفظ في `Order.aiSource`. لوحة الأدمن ← تحليلات المنتجات بتعرض الطلبات المدفوعة والإيراد لكل مصدر.
+- طبّق ترحيل `order_ai_source` بـ `npx prisma migrate deploy` قبل النشر (عمود اختياري، مفيش تعديل على بيانات قديمة).
+- robots.txt و`/llms.txt` والـ sitemap والـ JSON-LD موجودين قبل كده (#48، #54)؛ المهارة بتراجعهم ومش بتكررهم.
+
 ## Production database / قاعدة بيانات الإنتاج
 
 استخدم PostgreSQL مُدار (Neon أو Supabase)، وخلّي `DATABASE_URL` رابط الـ pooler للتطبيق و`DIRECT_URL` الرابط المباشر للترحيلات. محلياً الاتنين ممكن يبقوا نفس الرابط. قبل كل نشر شغّل `npx prisma migrate deploy` على الرابط المباشر، وفعّل الاسترجاع لنقطة زمنية أو النسخ الاحتياطي اليومي. اختبر استرجاع نسخة في قاعدة منفصلة. الأقفال في التطبيق داخل المعاملة فقط؛ مفيش session advisory locks ولا اعتماد على session SET.
