@@ -1479,4 +1479,10 @@ export const en: Record<string, string> = {
   "غيّر الحساب": "Change account",
   "كل تحويل يدوي جديد بيوصلك عليه تنبيه على تيليجرام، ومعاه لينك صفحة التحويلات.": "Every new manual transfer sends you a Telegram alert with a link to the transfers page.",
   "تنبيه التحويلات اليدوية مقفول. سجّل حسابك في بوت الدعم من فوق، وهيوصلك تنبيه مع كل تحويل.": "Manual transfer alerts are off. Link your account to the support bot above to get an alert for each transfer.",
+  "مبيعات جاية من الذكاء الاصطناعي": "Sales from AI assistants",
+  "طلبات مدفوعة لزوار دخلوا من إجابة ChatGPT أو Perplexity أو Gemini أو Copilot أو Claude خلال ٣٠ يوم قبل الطلب.": "Paid orders from visitors who came from a ChatGPT, Perplexity, Gemini, Copilot or Claude answer in the 30 days before ordering.",
+  "لسه مفيش طلبات من مساعدات الذكاء الاصطناعي في الفترة دي.": "No orders from AI assistants in this period yet.",
+  "المصدر": "Source",
+  "طلبات مدفوعة": "Paid orders",
+  "{ai} من {all} طلب مدفوع. كتير من زيارات الذكاء الاصطناعي بتوصل من غير مصدر، فالرقم الحقيقي غالباً أكبر.": "{ai} of {all} paid orders. Many AI visits arrive without a source, so the real number is likely higher.",
 };

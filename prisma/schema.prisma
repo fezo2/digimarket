@@ -431,6 +431,9 @@ model Order {
   // Where the buyer checked out from, shown on the seller's order page.
   buyerIp         String?
   buyerCountry    String?
+  // The AI assistant (chatgpt, perplexity, gemini, copilot, claude) whose
+  // answer brought the buyer in the last 30 days, if any.
+  aiSource        String?
   manualPayment   ManualPayment?
   // Manual (InstaPay / wallet) orders: the account the buyer says they pay
   // from, and the exact amount asked for (total plus a few unique piasters)
