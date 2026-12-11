@@ -5,6 +5,7 @@
 // here; each guide lists the live products of its categories instead.
 
 import type { Lang } from "./policies";
+import AUTO_GUIDES from "./guides-auto.json";
 
 type Text = Record<Lang, string>;
 
@@ -18,9 +19,12 @@ export type Guide = {
   faqs: { q: Text; a: Text }[];
   // For sellers instead of buyers: links to seller sign-up, no products.
   forSellers?: boolean;
+  // Day the marketing agent published it (YYYY-MM-DD); hand-written guides
+  // have none and use HAND_UPDATED.
+  published?: string;
 };
 
-export const GUIDES_UPDATED = "2026-12-10";
+const HAND_UPDATED = "2026-12-10";
 
 // The facts every buyer guide repeats, kept in one place.
 const PAY: Text = {
@@ -55,7 +59,7 @@ const safeFaq = {
   a: SAFE,
 };
 
-export const GUIDES: Guide[] = [
+const HAND_GUIDES: Guide[] = [
   {
     slug: "chatgpt-egypt-without-visa",
     title: {
@@ -243,5 +247,14 @@ export const GUIDES: Guide[] = [
     ],
   },
 ];
+
+// Guides written by the marketing agent (scripts/marketing, run weekly by
+// .github/workflows/marketing-agent.yml). Hand-written ones stay above.
+export const GUIDES: Guide[] = [...HAND_GUIDES, ...(AUTO_GUIDES as Guide[])];
+
+export const GUIDES_UPDATED = GUIDES.reduce(
+  (latest, g) => (g.published && g.published > latest ? g.published : latest),
+  HAND_UPDATED,
+);
 
 export const guideFor = (slug: string) => GUIDES.find((g) => g.slug === slug);
