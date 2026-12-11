@@ -69,3 +69,6 @@ service-account*.json
 .impeccable/live/
 .impeccable/history/
 .impeccable/config.local.json
+
+# marketing agent scratch output (scripts/marketing)
+.marketing-out/
