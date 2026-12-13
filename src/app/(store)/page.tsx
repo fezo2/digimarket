@@ -1,4 +1,5 @@
-import { BRAND_NOTE, POLICY_PAGES } from "@/content/policies";
+import { BRAND_NOTE, FAQS, POLICY_PAGES } from "@/content/policies";
+import { supportLink } from "@/lib/support-link";
 import { i18n } from "@/lib/prefs";
 import Link from "next/link";
 import { siteHref } from "@/lib/sites";
@@ -23,7 +24,17 @@ export async function generateMetadata(): Promise<Metadata> {
   return { alternates: localized("/", lang) };
 }
 
-const STRUCTURED = [
+// The brand's own profiles elsewhere (Facebook page, Telegram channel…), so
+// search engines and AI assistants tie them to this site. Comma-separated
+// https URLs in SOCIAL_PROFILES; none when unset.
+function socialProfiles() {
+  return (process.env.SOCIAL_PROFILES ?? "")
+    .split(",")
+    .map((u) => u.trim())
+    .filter((u) => /^https:\/\/\S+$/.test(u));
+}
+
+const structured = (support: string | null) => [
   {
     "@context": "https://schema.org",
     "@type": "WebSite",
@@ -47,6 +58,16 @@ const STRUCTURED = [
     description: POLICY_PAGES.about.description.en,
     disambiguatingDescription: BRAND_NOTE.en,
     areaServed: "EG",
+    sameAs: socialProfiles().length ? socialProfiles() : undefined,
+    contactPoint: support
+      ? {
+          "@type": "ContactPoint",
+          contactType: "customer support",
+          url: support,
+          availableLanguage: ["Arabic", "English"],
+          areaServed: "EG",
+        }
+      : undefined,
   },
 ];
 
@@ -100,10 +121,11 @@ const homeLists = catalogCache("home", () =>
 );
 
 export default async function HomePage() {
-  const { t, cat, num } = await i18n();
-  const [categories, [bestSellers, newest, discounted, topRated, topStores]] = await Promise.all([
+  const { t, cat, num, lang } = await i18n();
+  const [categories, [bestSellers, newest, discounted, topRated, topStores], support] = await Promise.all([
     storeCategories(),
     homeLists(),
+    supportLink(),
   ]);
 
   const subcategories = categories.flatMap((c) => c.children);
@@ -122,7 +144,7 @@ export default async function HomePage() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-8 px-4 py-4 sm:space-y-10 sm:py-6">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(STRUCTURED) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(structured(support)) }} />
 
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="grid grid-cols-1 items-center gap-4 overflow-hidden rounded-3xl bg-brand-950 px-5 py-5 text-white sm:gap-6 sm:px-10 sm:py-10 xl:grid-cols-[minmax(0,1fr)_auto]">
@@ -260,6 +282,25 @@ export default async function HomePage() {
         )}
       </section>
 
+      {/* A plain answer to "what is Digiegy and is it safe", in text that
+          search engines and AI assistants can quote. */}
+      <section className="card p-5 sm:p-8">
+        <h2 className="text-xl font-extrabold sm:text-2xl">{t("ديجي مصر إيه؟")}</h2>
+        <p className="mt-3 max-w-4xl leading-8 text-slate-700">{POLICY_PAGES.about.description[lang]}</p>
+        <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
+          {FAQS.slice(0, 3).map((f) => (
+            <div key={f.q.ar}>
+              <h3 className="font-bold">{f.q[lang]}</h3>
+              <p className="mt-1 text-sm leading-7 text-slate-600">{f.a[lang]}</p>
+            </div>
+          ))}
+        </div>
+        <p className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold">
+          <Link href="/pages/faq" className="text-brand-600 hover:underline">{t("كل الأسئلة الشائعة")}</Link>
+          <Link href="/guides" className="text-brand-600 hover:underline">{t("أدلة الشراء")}</Link>
+          <Link href="/pages/about" className="text-brand-600 hover:underline">{t("عن ديجي مصر")}</Link>
+        </p>
+      </section>
     </div>
   );
 }

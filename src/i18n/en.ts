@@ -1489,4 +1489,9 @@ export const en: Record<string, string> = {
   "ازاي تشتري اشتراكات ChatGPT وClaude ونتفليكس وشحن الألعاب في مصر بالجنيه وبفودافون كاش أو InstaPay.": "How to buy ChatGPT, Claude, Netflix and game top-ups in Egypt in EGP with Vodafone Cash or InstaPay.",
   "المنتجات المتاحة دلوقتي": "Available now",
   "أدلة تانية": "More guides",
+  "{nameAr} في مصر | الأسعار والعروض": "{nameAr} in Egypt | Prices and deals",
+  "أسئلة شائعة عن {name}": "{name}: frequently asked questions",
+  "ديجي مصر إيه؟": "What is Digiegy?",
+  "كل الأسئلة الشائعة": "All FAQs",
+  "عن ديجي مصر": "About Digiegy",
 };

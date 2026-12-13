@@ -6,7 +6,7 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { productCardSelect } from "@/components/product-card";
 import { Breadcrumbs, ProductGrid } from "@/components/store-ui";
-import { storeCategories } from "@/lib/storefront";
+import { catalogCache, storeCategories } from "@/lib/storefront";
 import { CategoryThumb } from "@/components/category-thumb";
 import { siteHref } from "@/lib/sites";
 import type { Metadata } from "next";
@@ -14,6 +14,37 @@ import { absolute, describe, jsonLd, localized } from "@/lib/seo";
 import { PAY_LINE, paymentKind } from "@/lib/payments/config";
 import { pageParam, paginate } from "@/lib/pagination";
 import { Pager } from "@/components/pager";
+import { categoryFaq, categoryOffer, categorySummary, type CategoryFacts } from "@/lib/category-faq";
+import { GUIDES } from "@/content/guides";
+
+// Live numbers for the answer block and FAQ: offers, price range, sellers.
+// Cached with the rest of the catalog (see catalogCache) so crawlers don't
+// wake the database on every visit.
+const categoryStats = catalogCache("category-facts", async (ids: string[]) => {
+  const where = { ...listedProduct, categoryId: { in: ids } };
+  const [stats, sellers] = await Promise.all([
+    db.product.aggregate({ where, _min: { price: true }, _max: { price: true }, _count: true }),
+    db.product.groupBy({ by: ["sellerId"], where }),
+  ]);
+  return { count: stats._count, min: stats._min.price, max: stats._max.price, sellers: sellers.length };
+});
+
+async function categoryFacts(
+  category: { id: string; slug: string; children: { id: string }[] },
+  name: string,
+): Promise<CategoryFacts | null> {
+  const stats = await categoryStats([category.id, ...category.children.map((c) => c.id)]);
+  if (!stats.count || stats.min === null || stats.max === null) return null;
+  return {
+    slug: category.slug,
+    name,
+    count: stats.count,
+    minPrice: stats.min,
+    maxPrice: stats.max,
+    sellers: stats.sellers,
+    payment: paymentKind(),
+  };
+}
 
 export const dynamic = "force-dynamic";
 
@@ -33,7 +64,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
   searchParams: Promise<{ page?: string }>;
 }): Promise<Metadata> {
-  const { t, cat, num, lang } = await i18n();
+  const { t, cat, num, lang, money } = await i18n();
   const { slug } = await params;
   const page = pageParam((await searchParams).page);
   const category = await db.category.findUnique({
@@ -41,15 +72,17 @@ export async function generateMetadata({
     include: { children: { select: { id: true, nameAr: true, nameEn: true } } },
   });
   if (!category) return { title: t("القسم غير موجود") };
-  const listed = await db.product.count({
-    where: { ...listedProduct, categoryId: { in: [category.id, ...category.children.map((c) => c.id)] } },
-  });
+  const facts = await categoryFacts(category, cat(category));
+  const listed = facts?.count ?? 0;
   const sub = category.children.map((c) => cat(c)).join(t("، "));
+  // With offers, lead with the live price range: it is what searchers and
+  // AI answers look for ("ChatGPT price in Egypt").
   const description = describe(
-    t("اشتري {name} أونلاين في مصر من تجار موثّقين بتسليم فوري{sub}.", {
-      name: cat(category),
-      sub: sub ? `: ${sub}` : "",
-    }) +
+    (facts ? categoryOffer(facts, lang, money) + " " : "") +
+      t("اشتري {name} أونلاين في مصر من تجار موثّقين بتسليم فوري{sub}.", {
+        name: cat(category),
+        sub: sub ? `: ${sub}` : "",
+      }) +
       " " +
       (t(PAY_LINE[paymentKind()])),
   );
@@ -59,7 +92,7 @@ export async function generateMetadata({
   const url = page > 1 ? `${base}?page=${page}` : base;
   return {
     title:
-      t("{nameAr} | أسعار وعروض", { nameAr: cat(category) }) +
+      t("{nameAr} في مصر | الأسعار والعروض", { nameAr: cat(category) }) +
       (page > 1 ? ` · ${t("صفحة {n}", { n: num(page) })}` : ""),
     description,
     alternates: localized(url, lang),
@@ -83,7 +116,7 @@ export default async function CategoryPage({
   params: Promise<{ slug: string }>;
   searchParams: Promise<{ sort?: string; min?: string; max?: string; page?: string }>;
 }) {
-  const { t, cat, num } = await i18n();
+  const { t, cat, num, lang, money } = await i18n();
   const { slug } = await params;
   const query = await searchParams;
   const category = await db.category.findUnique({
@@ -100,8 +133,21 @@ export default async function CategoryPage({
     categoryId: { in: [category.id, ...category.children.map((c) => c.id)] },
     ...(min !== undefined || max !== undefined ? { price: { gte: min, lte: max } } : {}),
   };
-  const [total, tree] = await Promise.all([db.product.count({ where }), storeCategories()]);
+  const [total, tree, facts] = await Promise.all([
+    db.product.count({ where }),
+    storeCategories(),
+    categoryFacts(category, cat(category)),
+  ]);
+  const allFaq = facts ? categoryFaq(facts, lang, money) : [];
+  // Buyer guides that cover this category or its parent.
+  const guides = GUIDES.filter(
+    (g) =>
+      !g.forSellers &&
+      g.categories.some((c) => c === category.slug || c === category.parent?.slug || category.children.some((ch) => ch.slug === c)),
+  ).slice(0, 4);
   const info = paginate(total, PER_PAGE, query.page);
+  // The answer block and FAQ belong to the first page only.
+  const faq = info.page === 1 ? allFaq : [];
   const products = await db.product.findMany({
     where,
     // id breaks ties so a product never shows on two pages.
@@ -152,6 +198,19 @@ export default async function CategoryPage({
         })),
       },
     },
+    ...(faq.length
+      ? [
+          {
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            mainEntity: faq.map((f) => ({
+              "@type": "Question",
+              name: f.q,
+              acceptedAnswer: { "@type": "Answer", text: f.a },
+            })),
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -174,6 +233,9 @@ export default async function CategoryPage({
           <p className="text-sm text-slate-500">{t("{n} منتج", { n: num(total) })}</p>
         </div>
       </div>
+      {facts && info.page === 1 && (
+        <p className="mb-6 max-w-3xl leading-7 text-slate-600">{categorySummary(facts, lang, money)}</p>
+      )}
 
       {stockedChildren.length > 0 && (
         <div className="mb-6">
@@ -276,6 +338,36 @@ export default async function CategoryPage({
           <Pager {...info} params={{ sort: query.sort, min: query.min, max: query.max }} path={path} />
         </div>
       </div>
+
+      {faq.length > 0 && (
+        <section className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+          <div className="card p-5 sm:p-6">
+            <h2 className="text-xl font-extrabold">{t("أسئلة شائعة عن {name}", { name: cat(category) })}</h2>
+            <div className="mt-3 divide-y divide-slate-100">
+              {faq.map((f) => (
+                <div key={f.q} className="py-4">
+                  <h3 className="font-bold">{f.q}</h3>
+                  <p className="mt-1 leading-7 text-slate-700">{f.a}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+          {guides.length > 0 && (
+            <div className="card self-start p-5 sm:p-6">
+              <h2 className="text-lg font-extrabold">{t("أدلة الشراء")}</h2>
+              <ul className="mt-3 space-y-3 text-sm">
+                {guides.map((g) => (
+                  <li key={g.slug}>
+                    <Link href={`/guides/${g.slug}`} className="font-semibold text-brand-600 hover:underline">
+                      {g.title[lang]}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </section>
+      )}
     </div>
   );
 }

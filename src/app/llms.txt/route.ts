@@ -25,12 +25,24 @@ const topProducts = catalogCache("llms-products", () =>
   }),
 );
 
+// Cheapest listed price per category, so answers like "how much is ChatGPT
+// in Egypt" can quote a real starting price.
+const cheapest = catalogCache("llms-cheapest", () =>
+  db.product.groupBy({ by: ["categoryId"], where: listedProduct, _min: { price: true } }),
+);
+
 export async function GET() {
   if ((await currentSite()) !== "store") return new Response(null, { status: 404 });
-  const [categories, products] = await Promise.all([
+  const [categories, products, prices] = await Promise.all([
     storeCategories(),
     topProducts(),
+    cheapest(),
   ]);
+  const minOf = new Map(prices.map((p) => [p.categoryId, p._min.price]));
+  const from = (ids: string[]) => {
+    const all = ids.map((id) => minOf.get(id)).filter((p): p is number => typeof p === "number");
+    return all.length ? `, from ${egp(Math.min(...all))}` : "";
+  };
   const link = (title: string, path: string, note?: string) =>
     `- [${title}](${absolute(path)})${note ? `: ${note}` : ""}`;
   const lines = [
@@ -49,7 +61,22 @@ export async function GET() {
     ...categories
       .filter((c) => c.count > 0)
       .flatMap((c) => [
-        link(`${c.nameEn || c.nameAr} (${c.nameAr})`, `/categories/${encodeURIComponent(c.slug)}?lang=en`, `${c.count} products`),
+        link(
+          `${c.nameEn || c.nameAr} (${c.nameAr})`,
+          `/categories/${encodeURIComponent(c.slug)}?lang=en`,
+          `${c.count} products${from([c.id, ...c.children.map((x) => x.id)])}`,
+        ),
+        // Brand pages (ChatGPT, Netflix, PUBG UC…) are what buyers ask about.
+        ...c.children
+          .filter((x) => x.count > 0)
+          .map((x) =>
+            "  " +
+            link(
+              `${x.nameEn || x.nameAr} (${x.nameAr}) in Egypt`,
+              `/categories/${encodeURIComponent(x.slug)}?lang=en`,
+              `${x.count} offers${from([x.id])}`,
+            ),
+          ),
       ]),
     "",
     "## Popular products",
