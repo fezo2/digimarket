@@ -38,9 +38,14 @@ export async function generateMetadata(): Promise<Metadata> {
     twitter: { card: "summary_large_image" },
     // The seller and admin portals must never show up in search results.
     robots: store ? { index: true, follow: true } : { index: false, follow: false },
-    verification: process.env.GOOGLE_SITE_VERIFICATION
-      ? { google: process.env.GOOGLE_SITE_VERIFICATION }
-      : undefined,
+    // Google Search Console and Bing Webmaster Tools (Bing feeds ChatGPT
+    // search and Copilot), each only when its code is set.
+    verification: {
+      google: process.env.GOOGLE_SITE_VERIFICATION || undefined,
+      other: process.env.BING_SITE_VERIFICATION
+        ? { "msvalidate.01": process.env.BING_SITE_VERIFICATION }
+        : undefined,
+    },
   };
 }
 
