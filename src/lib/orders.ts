@@ -1,4 +1,5 @@
 import "server-only";
+import { subscriptionDaysFor } from "./subscription-duration";
 import { isListed } from "./catalog";
 import { Prisma } from "@prisma/client";
 import { z } from "zod";
@@ -141,6 +142,7 @@ export async function createOrder(input: z.input<typeof orderInput>) {
       throw new OrderError("اختيارات المنتج مش صحيحة");
     const deltas: number[] = [];
     const choices: { name: string; value: string }[] = [];
+    const picked: { value: string }[] = [];
     for (const o of p.options) {
       if (o.kind === "select") {
         const id = v.selections[o.id];
@@ -152,6 +154,7 @@ export async function createOrder(input: z.input<typeof orderInput>) {
         if (!value) throw new OrderError("القيمة المختارة مش تابعة للاختيار");
         deltas.push(value.priceDelta);
         choices.push({ name: o.name, value: value.label });
+        picked.push({ value: value.label });
       } else {
         const value = v.textInputs[o.id];
         if (!value && o.required) throw new OrderError(`اكتب ${o.name}`);
@@ -220,6 +223,11 @@ export async function createOrder(input: z.input<typeof orderInput>) {
             instructions: p.instructions,
             supplier: p.supplier,
             affiliateBps: referral?.bps ?? 0,
+            subscriptionDays: subscriptionDaysFor({
+              productDays: p.subscriptionDays,
+              choices: picked,
+              title: p.title,
+            }),
           },
         },
       },
