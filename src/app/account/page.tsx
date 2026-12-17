@@ -10,6 +10,9 @@ import { isVerified } from "@/lib/email-verification";
 import { paginate } from "@/lib/pagination";
 import { Pager } from "@/components/pager";
 import { toggleCheckoutReminders } from "./reminder-actions";
+import { unlinkTelegramAction } from "./telegram-actions";
+import { accountLinkUrl, telegramLinkOf } from "@/lib/telegram-app";
+import { isPlaceholderEmail } from "@/lib/telegram-webapp";
 
 const PER_PAGE = 15;
 
@@ -32,6 +35,10 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
     include: { items: { select: { title: true, quantity: true } } },
   });
 
+  const telegram = await telegramLinkOf(user.id);
+  const telegramOnly = isPlaceholderEmail(user.email);
+  const linkUrl = telegram ? null : accountLinkUrl(user.id);
+
   return (
     <div className="mx-auto max-w-4xl space-y-6 px-4 py-8">
       {!isVerified(user) && (
@@ -42,9 +49,14 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
       )}
       <div>
         <h1 className="text-2xl font-bold">{t("أهلاً ")}{user.name}</h1>
-        <p className="text-sm text-slate-500"><span dir="ltr">{user.email}</span></p>
+        <p className="text-sm text-slate-500">
+          {telegramOnly ? t("حساب تليجرام") : <span dir="ltr">{user.email}</span>}
+        </p>
         <div className="mt-1 flex items-center gap-4">
-          <Link href="/account/security" className="text-sm font-semibold text-brand-600">{t("تغيير الباسورد")}</Link>
+          {/* A Telegram-only account has no password to change. */}
+          {!telegramOnly && (
+            <Link href="/account/security" className="text-sm font-semibold text-brand-600">{t("تغيير الباسورد")}</Link>
+          )}
           <Link href="/account/affiliate" className="text-sm font-semibold text-brand-600">{t("برنامج الإحالة")}</Link>
           {/* The header's log-out button is hidden on phones. */}
           <form action={logout} className="md:hidden">
@@ -72,6 +84,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
         )}
         <Pager {...info} params={query} className="mt-4" />
       </div>
+      {!telegramOnly && (
       <form action={toggleCheckoutReminders} className="card flex flex-wrap items-center gap-3 p-6">
         <input type="hidden" name="off" value={user.checkoutRemindersOffAt ? "0" : "1"} />
         <div className="flex-1">
@@ -86,6 +99,31 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
           {user.checkoutRemindersOffAt ? t("شغّل التذكير") : t("اقفل التذكير")}
         </button>
       </form>
+      )}
+      {(telegram || linkUrl) && (
+        <div className="card flex flex-wrap items-center gap-3 p-6">
+          <div className="flex-1">
+            <p className="font-semibold">{t("تليجرام")}</p>
+            <p className="text-sm text-slate-500">
+              {telegram
+                ? telegram.email
+                  ? t("مربوط بحساب @{user}. تنبيهات طلباتك بتوصلك على البوت، وتقدر تشتري من متجر تليجرام.", { user: telegram.email })
+                  : t("مربوط. تنبيهات طلباتك بتوصلك على البوت، وتقدر تشتري من متجر تليجرام.")
+                : t("اربط حسابك ببوت ديجي مصر عشان توصلك تنبيهات الطلبات وتشتري من جوه تليجرام.")}
+            </p>
+          </div>
+          {linkUrl && (
+            <a href={linkUrl} target="_blank" rel="noopener" className="btn-primary">
+              {t("اربط تليجرام")}
+            </a>
+          )}
+          {telegram && !telegramOnly && (
+            <form action={unlinkTelegramAction}>
+              <button className="btn-outline">{t("فك الربط")}</button>
+            </form>
+          )}
+        </div>
+      )}
       {!user.seller && (
         <div className="card flex flex-wrap items-center gap-3 p-6">
           <p className="flex-1">{t("عندك منتجات رقمية عايز تبيعها؟")}</p>
