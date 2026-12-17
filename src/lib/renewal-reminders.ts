@@ -1,4 +1,5 @@
 import "server-only";
+import { sendWithStoreButton, telegramLinkOf } from "./telegram-app";
 import { db } from "./db";
 import { isListed } from "./catalog";
 import { sendEmail } from "./account-security";
@@ -228,6 +229,9 @@ export async function sendRenewalReminders(
     sent++;
     const chatId = buyer.seller?.telegramChatId;
     if (chatId) await deps.telegram(chatId, renewalText(base)).catch(() => {});
+    // Buyers who use the Telegram store get it in the bot too, with a button
+    // that opens the product inside Telegram.
+    await renewInTelegram(buyer.id, renewalText(base), `/products/${list[0].product.slug}`);
   }
   return sent;
 }
@@ -253,4 +257,13 @@ export async function renewalStats(days = 30, now = new Date()) {
     FROM "OrderItem" i JOIN "Order" o ON o.id = i."orderId"
     WHERE i."renewalReminderAt" >= (${since}::timestamptz AT TIME ZONE 'UTC')`;
   return { sent: Number(row?.sent ?? 0), renewed: Number(row?.renewed ?? 0) };
+}
+
+async function renewInTelegram(buyerId: string, text: string, next: string) {
+  try {
+    const link = await telegramLinkOf(buyerId);
+    if (link) await sendWithStoreButton(link.subject, text, "جدّد من المتجر", next);
+  } catch {
+    // Best effort: the email already went out.
+  }
 }

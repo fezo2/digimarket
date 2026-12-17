@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE, readSessionToken } from "@/lib/session-token";
-import { LANG_HEADER, PATH_HEADER, siteForHost, siteForPath, siteOrigins } from "@/lib/sites";
+import { LANG_HEADER, PATH_HEADER, TG_MODE_COOKIE, siteForHost, siteForPath, siteOrigins } from "@/lib/sites";
 import { contentSecurityPolicy } from "@/lib/csp";
 import { corsVerdict } from "@/lib/cors";
 import { AFFILIATE_COOKIE, AFFILIATE_COOKIE_DAYS, normalizeRefCode } from "@/lib/affiliate-rules";
@@ -19,7 +19,9 @@ export async function middleware(req: NextRequest) {
   if (cors === "preflight") return new NextResponse(null, { status: 204 });
   if (cors === "forbidden")
     return new NextResponse("Forbidden", { status: 403 });
-  const csp = contentSecurityPolicy(btoa(crypto.randomUUID()));
+  const csp = contentSecurityPolicy(btoa(crypto.randomUUID()), process.env, {
+    telegram: telegramFramed(req),
+  });
   const res = await route(req, csp);
   res.headers.set("Content-Security-Policy", csp);
   // The seller and admin portals stay out of search engines, files included.
@@ -40,6 +42,14 @@ export async function middleware(req: NextRequest) {
 }
 
 const LANG_COOKIE = "dm_lang";
+
+// Store pages Telegram Web may show in its frame: the Mini App entry, and
+// every store page once the visitor came in through it (TG_MODE_COOKIE).
+function telegramFramed(req: NextRequest) {
+  if (siteForHost(req.headers.get("host")) !== "store") return false;
+  const path = req.nextUrl.pathname;
+  return path === "/tg" || req.cookies.get(TG_MODE_COOKIE)?.value === "1";
+}
 
 function urlLang(req: NextRequest) {
   const value = req.nextUrl.searchParams.get("lang");
