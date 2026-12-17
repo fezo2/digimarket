@@ -30,6 +30,7 @@ export type Defaults = {
   minQty: number;
   maxQty: number;
   warrantyDays: number | null;
+  subscriptionDays: number | null;
   options: Option[];
   discounts: Discount[];
 };
@@ -296,6 +297,24 @@ export function ProductForm({
         />
         <p id="warrantyHint" className="mt-1 text-sm text-slate-500">
           {t("المدة اللي بتضمن فيها إن المنتج شغّال وبتبدّله لو وقف. اكتب 0 لو مفيش ضمان. بتظهر للمشتري في صفحة المنتج.")}
+        </p>
+      </div>
+      <div>
+        <label className="label" htmlFor="subscriptionDays">
+          {t("مدة الاشتراك (بالأيام)")}
+        </label>
+        <input
+          id="subscriptionDays"
+          name="subscriptionDays"
+          type="number"
+          min={0}
+          max={1095}
+          className="input"
+          aria-describedby="subscriptionHint"
+          defaultValue={defaults?.subscriptionDays ?? ""}
+        />
+        <p id="subscriptionHint" className="mt-1 text-sm text-slate-500">
+          {t("لو المنتج اشتراك بمدة (زي شهر أو سنة)، بنبعت للمشتري إيميل قبل ما يخلص بيوم عشان يجدده منك. سيبها فاضية ونقراها من اسم المنتج أو من اختيار المدة، أو اكتب 0 لو مش اشتراك.")}
         </p>
       </div>
       <div>
