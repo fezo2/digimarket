@@ -81,6 +81,7 @@ export default async function EditProductPage({
           minQty: p.minQty,
           maxQty: p.maxQty,
           warrantyDays: p.warrantyDays,
+          subscriptionDays: p.subscriptionDays,
           options: p.options.map((o) => ({
             name: o.name,
             kind: o.kind === "text" ? "text" : "select",

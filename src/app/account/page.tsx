@@ -9,7 +9,7 @@ import { logout } from "@/app/(auth)/actions";
 import { isVerified } from "@/lib/email-verification";
 import { paginate } from "@/lib/pagination";
 import { Pager } from "@/components/pager";
-import { toggleCheckoutReminders } from "./reminder-actions";
+import { toggleCheckoutReminders, toggleRenewalReminders } from "./reminder-actions";
 
 const PER_PAGE = 15;
 
@@ -84,6 +84,20 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
         </div>
         <button className="btn-outline">
           {user.checkoutRemindersOffAt ? t("شغّل التذكير") : t("اقفل التذكير")}
+        </button>
+      </form>
+      <form action={toggleRenewalReminders} className="card flex flex-wrap items-center gap-3 p-6">
+        <input type="hidden" name="off" value={user.renewalRemindersOffAt ? "0" : "1"} />
+        <div className="flex-1">
+          <p className="font-semibold">{t("تنبيه انتهاء الاشتراك")}</p>
+          <p className="text-sm text-slate-500">
+            {user.renewalRemindersOffAt
+              ? t("مقفول: مش هننبّهك قبل ما اشتراكاتك تخلص.")
+              : t("شغال: لو اشتريت اشتراك بمدة، هنبعتلك إيميل قبل ما يخلص بيوم عشان تجدده.")}
+          </p>
+        </div>
+        <button className="btn-outline">
+          {user.renewalRemindersOffAt ? t("شغّل التنبيه") : t("اقفل التنبيه")}
         </button>
       </form>
       {!user.seller && (

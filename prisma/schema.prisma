@@ -119,6 +119,8 @@ model User {
   twoFactorBackupCodes   String[] @default([])
   // Buyer turned off "you left something at checkout" reminders.
   checkoutRemindersOffAt DateTime?
+  // Buyer turned off "your subscription ends soon" reminders.
+  renewalRemindersOffAt  DateTime?
 
   seller   SellerProfile?
   staffOf  SellerStaff?
@@ -314,6 +316,9 @@ model Product {
   // Days the seller guarantees the product works; 0 = no warranty.
   // Null only on products listed before it became required.
   warrantyDays    Int?
+  // How long one purchase lasts, for "renew before it ends" reminders.
+  // 0 = not a subscription (or lifetime); null = not set, guessed from the title.
+  subscriptionDays Int?
   soldCount       Int           @default(0)
   positiveReviews Int           @default(0)
   negativeReviews Int           @default(0)
@@ -484,6 +489,11 @@ model OrderItem {
   // Affiliate rate copied at checkout; the commission is earned on delivery
   // out of the platform's commission (never more than commissionAmount).
   affiliateBps     Int           @default(0)
+  // Plan length copied at checkout (chosen option, product setting or title);
+  // 0 = no renewal reminder. Null on items bought before reminders existed.
+  subscriptionDays  Int?
+  // Set once the buyer was told this subscription ends soon.
+  renewalReminderAt DateTime?
 
   stockItems StockItem[]
   affiliateEntries AffiliateEntry[]
@@ -492,6 +502,7 @@ model OrderItem {
   ledger     LedgerEntry[]
 
   @@index([sellerId])
+  @@index([renewalReminderAt, deliveredAt])
 }
 
 model Review {
@@ -878,6 +889,15 @@ model CheckoutReminderSettings {
   enabled      Boolean  @default(true)
   delayMinutes Int      @default(60) // wait this long after the order was opened
   updatedAt    DateTime @updatedAt
+}
+
+// "Your subscription ends soon" reminders (one row, id = "default"). No row
+// means the defaults below apply.
+model RenewalReminderSettings {
+  id         String   @id
+  enabled    Boolean  @default(true)
+  daysBefore Int      @default(1)
+  updatedAt  DateTime @updatedAt
 }
 
 enum ProductEventKind {
