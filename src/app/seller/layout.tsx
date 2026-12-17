@@ -153,6 +153,7 @@ export default async function SellerLayout({
           { href: "/seller/support", label: t("الدعم"), icon: "support", count: support, area: "MESSAGES" },
           { href: "/seller/reviews", label: t("التقييمات"), icon: "reviews", area: "MESSAGES" },
           { href: "/seller/staff", label: t("الموظفين"), icon: "users", area: "OWNER" },
+          { href: "/seller/api", label: t("الربط بالـ API"), icon: "code", area: "OWNER" },
           { href: "/seller/settings", label: t("الإعدادات"), icon: "settings", area: "OWNER" },
         ] satisfies (ShellLink & { area: SellerArea })[]
       )

@@ -1,4 +1,5 @@
 import { i18n } from "@/lib/prefs";
+import { SELLER_API } from "@/lib/seller-api/rules";
 import Link from "next/link";
 import type { DeliveryType, Prisma } from "@prisma/client";
 import { requireSeller } from "@/lib/auth";
@@ -188,7 +189,11 @@ export default async function ProductsPage({
                     </td>
                     <td className="whitespace-nowrap font-semibold">{money(p.price)}</td>
                     <td>
-                      {p.supplier ? (
+                      {p.supplier === SELLER_API ? (
+                        <Link href="/seller/api" title={t("بيتسلّم من نظامك عن طريق الـ API")} className="underline-offset-4 hover:underline">
+                          ∞ API
+                        </Link>
+                      ) : p.supplier ? (
                         <span title={t("بيتشحن تلقائي من ProdSeller")}>
                           {p.supplierStock === null ? "∞" : num(p.supplierStock)} ⚡
                         </span>

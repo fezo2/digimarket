@@ -189,6 +189,13 @@ model SellerProfile {
   staff          SellerStaff[]
   storeCategories StoreCategory[]
   supportMessages SupportMessage[]
+
+  // Seller API (src/lib/seller-api): where sale events are POSTed and the
+  // secret that signs them. Null = no webhook.
+  webhookUrl      String?
+  webhookSecret   String?
+  apiKeys         SellerApiKey[]
+  webhookEvents   SellerWebhookEvent[]
 }
 
 // A seller's own grouping of their products, shown as filters on their store
@@ -946,4 +953,41 @@ model SupportChat {
   updatedAt   DateTime @updatedAt
 
   @@index([orderNumber])
+}
+
+// A seller's API key. Only its SHA-256 hash is kept; the key itself is shown
+// once when created. Revoked keys stay for the record.
+model SellerApiKey {
+  id         String        @id @default(cuid())
+  sellerId   String
+  seller     SellerProfile @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  name       String
+  prefix     String
+  keyHash    String        @unique
+  lastUsedAt DateTime?
+  revokedAt  DateTime?
+  createdAt  DateTime      @default(now())
+
+  @@index([sellerId])
+}
+
+// Outgoing webhook to a seller's server, retried with backoff until it gets
+// a 2xx. dedupeKey stops the same event from being queued twice.
+model SellerWebhookEvent {
+  id          String        @id @default(cuid())
+  sellerId    String
+  seller      SellerProfile @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  event       String
+  dedupeKey   String        @unique
+  payload     String
+  status      String        @default("pending") // pending | sent | failed
+  attempts    Int           @default(0)
+  nextAt      DateTime      @default(now())
+  lastStatus  Int?
+  lastError   String?
+  sentAt      DateTime?
+  createdAt   DateTime      @default(now())
+
+  @@index([status, nextAt])
+  @@index([sellerId, createdAt])
 }

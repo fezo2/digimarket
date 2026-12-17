@@ -13,6 +13,7 @@ import { siteOrigins } from "./sites";
 import { CATALOG_TAG } from "./storefront";
 import * as prodseller from "./suppliers/prodseller";
 import { SupplierError } from "./suppliers/prodseller";
+import { SELLER_API } from "./seller-api/rules";
 
 // Resale of ProdSeller products: the admin imports them onto one store, a job
 // keeps their cost, stock and price in sync, and every paid order is bought
@@ -517,6 +518,14 @@ export async function fulfilSupplierOrder(
   orderId: string,
   opts: { retryFailed?: boolean } = {},
 ): Promise<{ delivered?: boolean; pending?: boolean; error?: string }> {
+  // Products the seller delivers from their own system through the API.
+  if (
+    await db.orderItem.findFirst({
+      where: { orderId, supplier: SELLER_API },
+      select: { id: true },
+    })
+  )
+    return (await import("./seller-api/delivery")).fulfilExternalOrder(orderId, opts);
   const item = await db.orderItem.findFirst({
     where: { orderId, supplier: SUPPLIER, order: { status: "PAID" } },
     include: {

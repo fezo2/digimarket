@@ -15,6 +15,7 @@ import { finalizeUpload } from "@/lib/finalize-upload";
 import { saveProductImage } from "@/lib/product-image";
 import { SELLER_TIERS } from "@/lib/config";
 import { slugify, uniqueSuffix } from "@/lib/slug";
+import { SELLER_API } from "@/lib/seller-api/rules";
 
 export type State = { error?: string; message?: string } | undefined;
 class ProductError extends Error {}
@@ -180,6 +181,10 @@ export async function saveProduct(_: State, form: FormData): Promise<State> {
           warrantyDays: v.warrantyDays,
           status,
           reviewNote: status === "PAUSED" ? old?.reviewNote ?? null : null,
+          // Delivery from the seller's own system (API) is for code products only.
+          ...(old?.supplier === SELLER_API && v.deliveryType !== "UNIQUE_CODES"
+            ? { supplier: null }
+            : {}),
         };
         const product = old
           ? await tx.product.update({ where: { id: old.id }, data })

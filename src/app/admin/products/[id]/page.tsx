@@ -76,7 +76,7 @@ export default async function ProductReview({
           {t("الكمية: من ")}{p.minQty}{t(" لـ ")}{p.maxQty}
         </p>
         <p>
-          {deliveryLabels[p.deliveryType]}{t(" — المخزون المتاح: ")}{p.supplier ? `${p.supplierStock ?? "?"} (ProdSeller)` : p._count.stock}
+          {deliveryLabels[p.deliveryType]}{t(" — المخزون المتاح: ")}{p.supplier === "seller-api" ? t("∞ (من نظام البائع عن طريق الـ API)") : p.supplier ? `${p.supplierStock ?? "?"} (ProdSeller)` : p._count.stock}
         </p>
         <p>
           {t("الضمان: ")}
