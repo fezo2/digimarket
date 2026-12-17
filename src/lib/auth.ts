@@ -37,7 +37,16 @@ export async function verifyPassword(password: string, hash: string) {
   return bcrypt.compare(password, hash);
 }
 
-export async function createSession(session: Session) {
+// Cookie settings for a page shown inside another site's frame (the
+// Telegram store on web.telegram.org): browsers only keep a cookie there when
+// it is SameSite=None, Secure and Partitioned (kept apart for that site).
+export function embeddedCookie(embedded: boolean) {
+  return embedded && process.env.NODE_ENV === "production"
+    ? { sameSite: "none" as const, secure: true, partitioned: true }
+    : { sameSite: "lax" as const, secure: process.env.NODE_ENV === "production" };
+}
+
+export async function createSession(session: Session, options: { embedded?: boolean } = {}) {
   const user = await db.user.findUniqueOrThrow({
     where: { id: session.userId },
     select: {
@@ -67,8 +76,7 @@ export async function createSession(session: Session) {
     .sign(authSecret());
   (await cookies()).set(COOKIE, token, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
+    ...embeddedCookie(!!options.embedded),
     path: "/",
     maxAge,
   });

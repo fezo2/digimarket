@@ -4,6 +4,7 @@ import { db } from "./db";
 import { formatEGP } from "./money";
 import { siteHref } from "./sites";
 import { sendEmail } from "./account-security";
+import { notifyBuyerTelegram } from "./telegram-app";
 
 // Buyer emails about an order: "pending" once the buyer sent a manual
 // transfer for review, "paid" once the payment is confirmed and the product
@@ -16,13 +17,24 @@ export async function sendOrderEmail(orderId: string, kind: OrderEmail) {
     select: {
       number: true,
       total: true,
+      buyerId: true,
       buyer: { select: { email: true, name: true } },
       items: { select: { title: true } },
     },
   });
-  if (!order?.buyer.email) return;
-  const link = siteHref("store", `/account/orders/${orderId}`);
+  if (!order) return;
   const title = order.items.map((i) => i.title).join("، ");
+  // Buyers who linked Telegram also get it there, with a button that opens
+  // the order inside the Telegram store.
+  await notifyBuyerTelegram(
+    order.buyerId,
+    kind === "pending"
+      ? `⏳ استلمنا بيانات التحويل لطلب #${order.number} (${title}). أول ما الدفع يتأكد هنبعتلك هنا.`
+      : `✅ طلب #${order.number} (${title}) اكتمل. المنتج جاهز في صفحة الطلب.`,
+    orderId,
+  );
+  if (!order.buyer.email) return;
+  const link = siteHref("store", `/account/orders/${orderId}`);
   const lines =
     kind === "pending"
       ? [
