@@ -5,7 +5,7 @@ import { i18n } from "@/lib/prefs";
 import { unreadCounts } from "@/lib/chat";
 import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
-import { confirmRefundPaid, retryDelivery, recordRefund, refundViaKashier } from "./actions";
+import { confirmRefundPaid, retryDelivery, recordRefund, refundToWallet, refundViaKashier } from "./actions";
 import { adminFrom, requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { releaseExpiredOrders } from "@/lib/orders";
@@ -50,6 +50,8 @@ export default async function AdminOrders({
       paymentRef: true,
       refundNote: true,
       refundPaidAt: true,
+      refundMethod: true,
+      walletAmount: true,
       gatewayRefundRef: true,
       buyer: { select: { name: true, email: true } },
       items: { select: { deliveredAt: true } },
@@ -126,6 +128,11 @@ export default async function AdminOrders({
                         ? t("غير مسجل")
                         : money(o.paidAmount)}
                     </p>
+                    {o.walletAmount > 0 && (
+                      <p className="text-slate-500">
+                        {t("منه من رصيد الموقع:")} {money(o.walletAmount)}
+                      </p>
+                    )}
                   </td>
                   <td>{o.paymentProvider ?? "—"}</td>
                   <td>
@@ -147,6 +154,19 @@ export default async function AdminOrders({
                         </ActionForm>
                       </>
                     )}
+                    {o.status === "REFUNDED" && o.refundMethod === "wallet" && (
+                      <p className="text-slate-500">{t("الاسترداد نزل في رصيد المشتري في الموقع.")}</p>
+                    )}
+                    {o.status === "REFUNDED" && !o.refundPaidAt && !o.gatewayRefundRef && (
+                      <ActionForm action={refundToWallet} button={t("حطها في رصيده في الموقع")}>
+                        <input type="hidden" name="id" value={o.id} />
+                        <p>
+                          {t("بدل التحويل: {amount} تنزل في رصيد المشتري على الموقع ويشتري بيها على طول.", {
+                            amount: money(o.total - o.walletAmount),
+                          })}
+                        </p>
+                      </ActionForm>
+                    )}
                     {o.status === "REFUNDED" && !o.refundPaidAt && o.paymentProvider === "kashier" && (
                       <ActionForm action={refundViaKashier} button={t("رجّع الفلوس عبر كاشير")}>
                         <input type="hidden" name="id" value={o.id} />
@@ -164,9 +184,19 @@ export default async function AdminOrders({
                       <ActionForm action={confirmRefundPaid} button={t("حوّلت الفلوس للمشتري")}>
                         <input type="hidden" name="id" value={o.id} />
                         <p className="text-amber-800">
-                          {t("التاجر عمل استرداد. حوّل ")}{money(o.paidAmount ?? o.total)}{t(" للمشتري وبعدين اضغط هنا.")}
+                          {t("التاجر عمل استرداد. حوّل ")}{money((o.paidAmount ?? o.total) - o.walletAmount)}{t(" للمشتري وبعدين اضغط هنا.")}
                         </p>
                         {o.refundNote && <p className="text-slate-500">{t("السبب: ")}{o.refundNote}</p>}
+                      </ActionForm>
+                    )}
+                    {o.status === "PAID" && (
+                      <ActionForm action={refundToWallet} button={t("رجّع الفلوس لرصيده في الموقع")}>
+                        <input type="hidden" name="id" value={o.id} />
+                        <p>{t("بيخصم البيع من التاجر والمبلغ كله ({amount}) ينزل في رصيد المشتري على الموقع فورًا.", { amount: money(o.total) })}</p>
+                        <label className="label">
+                          {t("ملاحظة الاسترداد")}
+                          <textarea className="input" name="note" required maxLength={1000} />
+                        </label>
                       </ActionForm>
                     )}
                     {o.status === "PAID" && o.paymentProvider === "kashier" && (

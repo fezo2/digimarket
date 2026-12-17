@@ -26,6 +26,8 @@ export default async function OrderPage({
     select: {
       refundNote: true,
       refundPaidAt: true,
+      refundMethod: true,
+      walletAmount: true,
       id: true,
       number: true,
       status: true,
@@ -66,10 +68,20 @@ export default async function OrderPage({
       <h1 className="text-2xl font-bold">{t("طلب #")}{order.number}</h1>
       <p>
         {t("الحالة: ")}{t(orderStatusLabels[order.status])} · {money(order.total)}
+        {order.walletAmount > 0 && (
+          <span className="text-slate-500"> · {t("منها {amount} من رصيدك", { amount: money(order.walletAmount) })}</span>
+        )}
       </p>
       {order.status === "REFUNDED" && (
         <p className="rounded-xl bg-emerald-50 p-4 text-emerald-900">
-          {order.refundPaidAt
+          {order.refundMethod === "wallet" ? (
+            <>
+              {t("فلوس الطلب نزلت في رصيدك في الموقع {when}، وبتتخصم لوحدها من طلبك الجاي.", {
+                when: date(order.refundPaidAt ?? new Date()),
+              })}{" "}
+              <Link href="/account/wallet" className="font-semibold underline">{t("شوف رصيدك")}</Link>
+            </>
+          ) : order.refundPaidAt
             ? t("فلوس الطلب رجعت لك {when}.", { when: date(order.refundPaidAt) })
             : t("التاجر وافق على الاسترداد، والإدارة هتحوّل لك الفلوس على نفس وسيلة الدفع قريب.")}
           {order.refundNote && <span className="block text-sm">{t("السبب: ")}{order.refundNote}</span>}

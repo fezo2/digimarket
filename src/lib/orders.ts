@@ -10,6 +10,7 @@ import { readOrderSnapshot } from "./order-snapshot";
 import { SELLER_TIERS } from "./config";
 import { earnAffiliateCommission, referralFor } from "./affiliate";
 import { normalizeAiSource } from "./ai-referral";
+import { holdWalletForOrder, retakeWalletHold, returnWalletHolds, walletHeld } from "./buyer-wallet";
 
 export class OrderError extends Error {}
 type Tx = Prisma.TransactionClient;
@@ -63,12 +64,14 @@ export async function releaseExpiredOrders() {
       where: { status: "RESERVED", orderItem: { orderId: { in: ids } } },
       data: { status: "AVAILABLE", orderItemId: null },
     });
-    return (
+    const count = (
       await tx.order.updateMany({
         where: { id: { in: ids }, status: "PENDING_PAYMENT" },
         data: { status: "CANCELLED" },
       })
     ).count;
+    await returnWalletHolds(tx, ids);
+    return count;
   });
 }
 
@@ -97,6 +100,7 @@ export async function cancelPendingOrder(orderId: string, buyerId: string) {
       where: { id: orderId },
       data: { status: "CANCELLED", expiresAt: new Date(Date.now() - 1000) },
     });
+    await returnWalletHolds(tx, [orderId]);
     return true;
   });
 }
@@ -325,10 +329,22 @@ export async function applyCoupon(
   });
 }
 
+// What the payment method still has to collect after the wallet's part.
+export function amountDue(order: { total: number; walletAmount: number }) {
+  return Math.max(0, order.total - order.walletAmount);
+}
+
+export type CheckoutProvider = "test" | "paymob" | "manual" | "kashier" | "wallet";
+
+// Locks the order to one payment method (pricing is frozen from here on).
+// With useWallet the buyer's wallet pays first, once, before the method is
+// chosen; when it covers everything the order is paid by the wallet alone
+// (walletPaid) and the caller marks it paid.
 export async function preparePayment(
   orderId: string,
   buyerId: string,
-  provider: "test" | "paymob" | "manual" | "kashier",
+  provider: CheckoutProvider,
+  useWallet = false,
 ) {
   await releaseExpiredOrders();
   return db.$transaction(async (tx) => {
@@ -343,17 +359,25 @@ export async function preparePayment(
       order.expiresAt <= new Date()
     )
       throw new OrderError("مدة الطلب انتهت، ابدأ طلب جديد");
-    if (order.paymentProvider && order.paymentProvider !== provider)
+    let walletAmount = order.walletAmount;
+    if (!order.paymentProvider && (useWallet || provider === "wallet"))
+      walletAmount = await holdWalletForOrder(tx, order);
+    const due = amountDue({ total: order.total, walletAmount });
+    if (provider === "wallet" && due > 0 && !order.paymentProvider)
+      throw new OrderError("رصيدك مش كفاية لدفع الطلب كله");
+    const chosen = order.paymentProvider ?? (due === 0 ? "wallet" : provider);
+    if (chosen !== provider && !(chosen === "wallet" && due === 0))
       throw new OrderError("وسيلة الدفع للطلب مختلفة");
     // Freeze pricing before issuing a payable intention; coupon changes now fail.
     await tx.order.update({
       where: { id: order.id },
-      data: { paymentProvider: provider },
+      data: { paymentProvider: chosen },
     });
     return {
       id: order.id,
       number: order.number,
-      total: order.total,
+      total: due,
+      walletPaid: chosen === "wallet",
       buyer: order.buyer,
     };
   });
@@ -362,8 +386,9 @@ export async function preparePayment(
 export async function markOrderPaid(
   orderId: string,
   payment: {
-    provider: "test" | "paymob" | "manual" | "kashier";
+    provider: CheckoutProvider;
     reference: string;
+    // What the payment method collected; the wallet's part is added here.
     amount: number;
   },
 ) {
@@ -427,12 +452,20 @@ export async function markOrderPaid(
           data: { status: "PENDING_PAYMENT" },
         });
       const now = new Date();
+      // A revived order gets its wallet part back first; if the balance no
+      // longer covers it, the paid amount falls short and the order waits for
+      // an admin instead of being delivered.
+      const held = order.walletAmount
+        ? order.status === "CANCELLED"
+          ? await retakeWalletHold(tx, order)
+          : await walletHeld(tx, orderId)
+        : 0;
       const changed = await tx.order.updateMany({
         where: { id: orderId, status: "PENDING_PAYMENT" },
         data: {
           status: "PAID",
           paidAt: now,
-          paidAmount: payment.amount,
+          paidAmount: payment.amount + held,
           paymentProvider: payment.provider,
           paymentRef: payment.reference,
         },

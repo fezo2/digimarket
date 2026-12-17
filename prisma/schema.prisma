@@ -128,6 +128,7 @@ model User {
   disputes Dispute[]
   oauthAccounts OAuthAccount[]
   affiliate     Affiliate?
+  walletEntries BuyerWalletEntry[]
 }
 
 // A Google or Apple identity linked to a user. Apple sends the email only on
@@ -446,6 +447,12 @@ model Order {
   // Set once the buyer was reminded about this unpaid order (or it was
   // folded into a reminder about a newer one), so nobody is nagged twice.
   reminderSentAt  DateTime?
+  // Part of the total paid from the buyer's site wallet; the payment method
+  // (Kashier, transfer) is asked for the rest only.
+  walletAmount    Int            @default(0)
+  // "wallet" when the refund went to the buyer's site wallet.
+  refundMethod    String?
+  walletEntries   BuyerWalletEntry[]
 
   @@index([status, expiresAt])
   @@index([affiliateId, createdAt])
@@ -946,4 +953,30 @@ model SupportChat {
   updatedAt   DateTime @updatedAt
 
   @@index([orderNumber])
+}
+
+// The buyer's site wallet: refunds land here and pay for later orders.
+// The balance is the sum of the entries; there is no balance column.
+enum BuyerWalletType {
+  REFUND
+  PAYMENT
+  PAYMENT_RETURN
+  ADJUSTMENT
+}
+
+model BuyerWalletEntry {
+  id        String          @id @default(cuid())
+  userId    String
+  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      BuyerWalletType
+  // Piasters; positive adds to the balance, negative spends it.
+  amount    Int
+  orderId   String?
+  order     Order?          @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  actorId   String?
+  note      String?
+  createdAt DateTime        @default(now())
+
+  @@index([userId, createdAt])
+  @@index([orderId])
 }

@@ -21,6 +21,7 @@ import {
 import { deliverPaidOrder, lockOrder, releaseOrderStock } from "./orders";
 import { STAFF_DENIED, staffMayNotTouch } from "./staff-scope";
 import { reverseAffiliateCommission } from "./affiliate";
+import { creditRefund } from "./buyer-wallet";
 
 export class WalletError extends Error {}
 type Tx = Prisma.TransactionClient;
@@ -258,22 +259,28 @@ export async function processPayout(
     return true;
   });
 }
+// Admin refund. toWallet puts the whole amount in the buyer's site wallet
+// right away; otherwise the wallet gets its own part back and the rest goes
+// back the way it was paid: Kashier orders wait in the "refunds to pay" queue
+// until Kashier confirms, other payments are taken as already paid by hand.
 export async function refundOrder(
   actorId: string,
   orderId: string,
   note: string,
   transaction?: Tx,
+  toWallet = false,
 ) {
   idSchema.parse(orderId);
   const value = noteSchema.parse(note);
   const execute = async (tx: Tx) => {
     await orderInScope(tx, await admin(tx, actorId), orderId);
-    const order = await refundPaidOrder(tx, actorId, orderId, value, "order.refunded");
+    const order = await refundPaidOrder(tx, actorId, orderId, value, "order.refunded", toWallet);
     if (!order) return false;
-    // Card payments go back through the gateway, so a Kashier order waits in
-    // the "refunds to pay" queue until Kashier confirms the refund.
     if (order.paymentProvider !== "kashier")
-      await tx.order.update({ where: { id: orderId }, data: { refundPaidAt: new Date() } });
+      await tx.order.updateMany({
+        where: { id: orderId, refundPaidAt: null },
+        data: { refundPaidAt: new Date() },
+      });
     return true;
   };
   return transaction ? execute(transaction) : db.$transaction(execute);
@@ -301,12 +308,15 @@ export async function sellerRefundOrder(
       throw new WalletError(
         "الطلب فيه منتجات من متاجر تانية، كلم الإدارة عشان تعمل الاسترداد",
       );
+    // Seller refunds always go to the buyer's site wallet, so the buyer has
+    // the money at once and the admin has nothing to transfer.
     const order = await refundPaidOrder(
       tx,
       userId,
       orderId,
       value,
       "order.refunded_by_seller",
+      true,
     );
     if (!order) return null;
     // A refund settles any open complaint on the order.
@@ -324,7 +334,7 @@ export async function sellerRefundOrder(
         orderId,
         senderId: userId,
         kind: "SYSTEM",
-        body: `التاجر رجّع فلوس الطلب، والإدارة هتحوّلها لك: ${value}`,
+        body: `التاجر رجّع فلوس الطلب لرصيدك في الموقع، وتقدر تشتري بيها أي حاجة: ${value}`,
       },
     });
     return order;
@@ -342,6 +352,39 @@ export async function markRefundPaid(actorId: string, orderId: string) {
     });
     if (!changed.count) return false;
     await audit(tx, actorId, "order.refund_paid", orderId);
+    return true;
+  });
+}
+
+// A refund still waiting to be paid back (Kashier or a transfer) goes to the
+// buyer's site wallet instead.
+export async function refundPendingToWallet(actorId: string, orderId: string) {
+  idSchema.parse(orderId);
+  return db.$transaction(async (tx) => {
+    await orderInScope(tx, await admin(tx, actorId), orderId);
+    await lockOrder(tx, orderId);
+    const order = await tx.order.findUnique({
+      where: { id: orderId },
+      select: { id: true, number: true, buyerId: true, total: true, walletAmount: true },
+    });
+    if (!order) throw new WalletError("الطلب مش موجود");
+    const changed = await tx.order.updateMany({
+      where: { id: orderId, status: "REFUNDED", refundPaidAt: null, gatewayRefundRef: null },
+      data: { refundPaidAt: new Date(), refundMethod: "wallet" },
+    });
+    if (!changed.count) return false;
+    // The wallet's own part came back when the order was refunded.
+    const amount = Math.max(0, order.total - order.walletAmount);
+    await creditRefund(tx, order, amount, actorId);
+    await tx.message.create({
+      data: {
+        orderId,
+        senderId: actorId,
+        kind: "SYSTEM",
+        body: `فلوس الطلب (${formatEGP(amount)}) نزلت في رصيدك في الموقع.`,
+      },
+    });
+    await audit(tx, actorId, "order.refund_wallet", orderId, { amount });
     return true;
   });
 }
@@ -365,7 +408,7 @@ export async function claimGatewayRefund(actorId: string, orderId: string) {
     if (!claimed.count) return null;
     return tx.order.findUniqueOrThrow({
       where: { id: orderId },
-      select: { id: true, number: true, paymentRef: true, paidAmount: true, total: true, refundNote: true },
+      select: { id: true, number: true, paymentRef: true, paidAmount: true, total: true, walletAmount: true, refundNote: true },
     });
   });
 }
@@ -395,6 +438,7 @@ async function refundPaidOrder(
   orderId: string,
   note: string,
   action: string,
+  toWallet = false,
 ) {
   await lockOrder(tx, orderId);
   const order = await tx.order.findUnique({
@@ -439,7 +483,20 @@ async function refundPaidOrder(
       });
   }
   await hideRefundedReviews(tx, orderId);
-  await audit(tx, actorId, action, orderId, { amount: order.total });
+  // Wallet refund: all of it to the buyer's site wallet. Otherwise only the
+  // part the wallet paid; the rest goes back the way it came.
+  const external = Math.max(0, order.total - order.walletAmount);
+  const walletRefund = toWallet ? order.total : order.walletAmount;
+  if (walletRefund > 0) await creditRefund(tx, order, walletRefund, actorId, note);
+  if (toWallet || external === 0)
+    await tx.order.update({
+      where: { id: orderId },
+      data: { refundPaidAt: new Date(), refundMethod: "wallet" },
+    });
+  await audit(tx, actorId, action, orderId, {
+    amount: order.total,
+    ...(walletRefund ? { wallet: walletRefund } : {}),
+  });
   return order;
 }
 export async function redeliverOrder(actorId: string, orderId: string) {

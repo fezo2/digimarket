@@ -1,7 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { db } from "../db";
-import { markOrderPaid } from "../orders";
+import { amountDue, markOrderPaid } from "../orders";
 import { kashierSettings } from "./config";
 import { kashierApiHost } from "./kashier";
 
@@ -24,7 +24,7 @@ export async function confirmKashierPayment(orderId: string) {
   if (!config) return false;
   const order = await db.order.findUnique({
     where: { id: orderId },
-    select: { id: true, status: true, total: true, paymentProvider: true },
+    select: { id: true, status: true, total: true, walletAmount: true, paymentProvider: true },
   });
   if (!order || order.paymentProvider !== "kashier") return false;
   if (order.status === "PAID") return true;
@@ -47,7 +47,7 @@ export async function confirmKashierPayment(orderId: string) {
   await markOrderPaid(order.id, {
     provider: "kashier",
     reference: match.orderId,
-    amount: order.total,
+    amount: amountDue(order),
   });
   return true;
 }

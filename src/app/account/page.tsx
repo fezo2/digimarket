@@ -10,6 +10,7 @@ import { isVerified } from "@/lib/email-verification";
 import { paginate } from "@/lib/pagination";
 import { Pager } from "@/components/pager";
 import { toggleCheckoutReminders } from "./reminder-actions";
+import { buyerBalance } from "@/lib/buyer-wallet";
 
 const PER_PAGE = 15;
 
@@ -31,6 +32,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
     take: info.take,
     include: { items: { select: { title: true, quantity: true } } },
   });
+  const balance = await buyerBalance(user.id);
 
   return (
     <div className="mx-auto max-w-4xl space-y-6 px-4 py-8">
@@ -52,6 +54,13 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
           </form>
         </div>
       </div>
+      <Link href="/account/wallet" className="card flex flex-wrap items-center gap-3 p-6 hover:border-brand-300">
+        <div className="flex-1">
+          <p className="text-sm text-slate-500">{t("رصيدك في الموقع")}</p>
+          <p className="text-xl font-bold">{money(balance)}</p>
+        </div>
+        <span className="text-sm font-semibold text-brand-600">{t("حركة الرصيد ←")}</span>
+      </Link>
       <div className="card p-6">
         <h2 className="mb-4 font-bold">{t("مكتبتي (مشترياتي)")}</h2>
         {orders.length === 0 ? (

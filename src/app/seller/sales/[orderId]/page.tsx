@@ -208,7 +208,7 @@ export default async function Page({
             <input type="hidden" name="id" value={id.data} />
             <p className="text-sm text-slate-600">
               {t("المبلغ هيتخصم من رصيدك (")}{money(order.items.reduce((s, i) => s + i.sellerNet, 0))}
-              {t(") والإدارة هتحوّل الفلوس للمشتري. الكود المسلّم مش هيرجع للمخزون، والشكوى المفتوحة على الطلب هتتقفل.")}
+              {t(") والفلوس بتنزل في رصيد المشتري في الموقع على طول. الكود المسلّم مش هيرجع للمخزون، والشكوى المفتوحة على الطلب هتتقفل.")}
             </p>
             <label className="label">
               {t("سبب الاسترداد (المشتري هيشوفه)")}
