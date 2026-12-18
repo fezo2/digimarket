@@ -20,12 +20,12 @@ export default async function AdminAnalytics({
     <div className="space-y-6">
       <ProductAnalyticsView
         params={params}
-        since={admin.adminDataFrom}
+        since={null}
         path="/admin/analytics"
         title={t("تحليلات المنتجات")}
         showStore
       />
-      <AiSources params={params} since={admin.adminDataFrom} />
+      <AiSources params={params} since={null} />
     </div>
   );
 }

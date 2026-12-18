@@ -346,12 +346,11 @@ export const settingsInput = z.object({
   minPayout: z.coerce.number().int().min(1, "اكتب حد أدنى للسحب").max(1000000),
 });
 
-// Program-wide terms stay with a full admin, like money adjustments.
+// Program-wide terms: any admin.
 export async function saveAffiliateSettings(actorId: string, input: z.input<typeof settingsInput>) {
   const v = settingsInput.parse(input);
   return db.$transaction(async (tx) => {
     const actor = await adminActor(tx, actorId);
-    if (actor.adminDataFrom) throw new AffiliateError(STAFF_DENIED);
     const data = { enabled: v.enabled, rateBps: v.rate!, holdDays: v.holdDays, minPayout: v.minPayout * 100 };
     const before = await affiliateSettings(tx);
     await tx.affiliateSettings.upsert({ where: { id: SETTINGS_ID }, create: { id: SETTINGS_ID, ...data }, update: data });

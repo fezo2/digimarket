@@ -61,8 +61,6 @@ export default async function AdminAffiliates({
       })
     ).map((r) => [r.affiliateId, r._sum.amount ?? 0]),
   );
-  const full = !admin.adminDataFrom;
-
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -94,7 +92,6 @@ export default async function AdminAffiliates({
         <p className="text-sm text-slate-600">
           {t("العمولة بتتحسب من إجمالي الطلب وبتطلع من عمولة المنصة (عمرها ما تزيد عنها)، فأرباح التاجر مش بتتأثر. تقدر تحدد نسبة لكل متجر من صفحته، ونسبة خاصة لكل مسوّق من صفحته.")}
         </p>
-        {full ? (
           <ActionForm action={saveSettings} button={t("حفظ الإعدادات")}>
             <label className="flex items-center gap-2">
               <input type="checkbox" name="enabled" defaultChecked={config.enabled} />
@@ -115,15 +112,6 @@ export default async function AdminAffiliates({
               </label>
             </div>
           </ActionForm>
-        ) : (
-          <p className="text-sm">
-            {t("النسبة {rate} · الضمان {days} أيام · الحد الأدنى للسحب {min}", {
-              rate: formatBps(config.rateBps),
-              days: config.holdDays,
-              min: money(config.minPayout),
-            })}
-          </p>
-        )}
       </section>
 
       <form className="flex gap-2">

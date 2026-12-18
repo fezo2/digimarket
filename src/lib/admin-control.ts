@@ -135,14 +135,12 @@ export async function forceLogout(actorId: string, userId: string) {
   });
 }
 
-// Lost phone and backup codes: a full admin turns two-step sign in off after
-// checking who is asking. Staff admins can't, so it can't be used to take
-// over an account from inside the team.
+// Lost phone and backup codes: an admin turns two-step sign in off after
+// checking who is asking. Never on their own or another admin's account.
 export async function resetUserTwoFactor(actorId: string, userId: string) {
   id.parse(userId);
   return db.$transaction(async (tx) => {
     const actor = await adminActor(tx, actorId);
-    if (actor.adminDataFrom) throw new AdminControlError(STAFF_DENIED);
     allowed(actor, (await userTarget(tx, userId)).scope);
     const changed = await tx.user.updateMany({
       where: { id: userId, twoFactorEnabledAt: { not: null } },
@@ -408,8 +406,9 @@ export async function setAnnouncementActive(
 }
 
 // ---- Staff admins -------------------------------------------------------
-// A staff admin has every admin tool but only sees records created on or
-// after adminDataFrom. Only a full admin (adminDataFrom null) manages them.
+// A staff admin (adminDataFrom set, as a flag) has every owner power except
+// deleting; see staff-scope.ts. Only the owner (adminDataFrom null) manages
+// them.
 
 async function fullAdminActor(tx: Tx, actorId: string) {
   const actor = await tx.user.findUnique({ where: { id: actorId } });
@@ -486,24 +485,6 @@ async function staffTarget(tx: Tx, userId: string) {
   if (target?.role !== "ADMIN" || !target.adminDataFrom)
     throw new AdminControlError("ده مش حساب أدمن محدود");
   return target;
-}
-
-export async function setStaffDataFrom(
-  actorId: string,
-  userId: string,
-  value: string,
-) {
-  id.parse(userId);
-  const adminDataFrom = parseDataFrom(value);
-  return db.$transaction(async (tx) => {
-    await fullAdminActor(tx, actorId);
-    await staffTarget(tx, userId);
-    await tx.user.update({ where: { id: userId }, data: { adminDataFrom } });
-    await audit(tx, actorId, "admin.staff_date", userId, {
-      from: adminDataFrom.toISOString(),
-    });
-    return true;
-  });
 }
 
 // Takes admin access away and signs the account out everywhere.

@@ -53,7 +53,7 @@ test("staff admins and the saved ProdSeller key against PostgreSQL", async () =>
     assert.equal(staff.adminDataFrom?.toISOString(), "2026-10-31T22:00:00.000Z");
     assert.ok(staff.emailVerifiedAt);
 
-    // A staff admin can't add admins, so can't widen their own view.
+    // A staff admin can't add admins.
     await assert.rejects(
       control.addStaffAdmin(staffId, {
         name: "تاني",
@@ -61,10 +61,6 @@ test("staff admins and the saved ProdSeller key against PostgreSQL", async () =>
         password: "Strong-pass-2026!",
         dataFrom: "",
       }),
-      /غير مسموح/,
-    );
-    await assert.rejects(
-      control.setStaffDataFrom(staffId, staffId, "2020-01-01"),
       /غير مسموح/,
     );
 
@@ -80,7 +76,6 @@ test("staff admins and the saved ProdSeller key against PostgreSQL", async () =>
     assert.equal(promoted.passwordHash, "keep-me");
     assert.equal(promoted.sessionVersion, existing.sessionVersion + 1);
 
-    await control.setStaffDataFrom(owner.id, staffId, "2026-12-01");
     await control.removeStaffAdmin(owner.id, staffId);
     const removed = await db.user.findUniqueOrThrow({ where: { id: staffId } });
     assert.equal(removed.role, "BUYER");

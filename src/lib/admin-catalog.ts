@@ -2,7 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { db } from "./db";
 import { slugify, uniqueSuffix } from "./slug";
-import { STAFF_DENIED, staffMayNotTouch } from "./staff-scope";
+import { STAFF_DENIED, STAFF_NO_DELETE, isStaffAdmin, staffMayNotTouch } from "./staff-scope";
 
 // Admin catalog tools: add a category (top level or under a parent) and move
 // any product to another category. Both are audit-logged.
@@ -96,7 +96,9 @@ export async function moveProductCategory(actorId: string, productId: string, ca
 // order loses its category.
 export async function deleteEmptyCategory(actorId: string, categoryId: string) {
   z.string().min(1).max(100).parse(categoryId);
-  await activeAdmin(actorId);
+  const actor = await activeAdmin(actorId);
+  // Staff admins can do everything else; deleting stays with the owner.
+  if (isStaffAdmin(actor)) throw new CatalogError(STAFF_NO_DELETE);
   const category = await db.category.findUnique({
     where: { id: categoryId },
     select: { nameAr: true, _count: { select: { products: true, children: true } } },

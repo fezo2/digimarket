@@ -92,14 +92,15 @@ test("a staff admin can't serve themselves or reach another admin", async () => 
       true,
     );
 
-    // Ledger adjustments stay with the owner.
+    // Ledger adjustments: never on their own store; on another store they
+    // reach the password check like the owner.
     await assert.rejects(
       wallet.adjustLedger(staff.id, ownStore, 100000, "هدية", "whatever"),
       denied,
     );
     await assert.rejects(
       wallet.adjustLedger(staff.id, other.seller!.id, 100, "تسوية", "whatever"),
-      denied,
+      /الباسورد الحالي مش صحيح/,
     );
 
     // Re-typing the password is limited: a stolen cookie can't guess it.

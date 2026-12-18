@@ -47,10 +47,6 @@ export async function participant(tx: Tx, userId: string, orderId: string) {
     !user ||
     !order ||
     !["PAID", "REFUNDED"].includes(order.status) ||
-    // A staff admin doesn't see orders from before their start date.
-    (admin &&
-      user.adminDataFrom &&
-      order.createdAt < user.adminDataFrom) ||
     (!admin &&
       order.buyerId !== userId &&
       !order.items.some((i) => i.seller.userId === userId))

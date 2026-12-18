@@ -5,7 +5,7 @@ import bcrypt from "bcryptjs";
 import { db } from "./db";
 import { passwordHashFor } from "./site-password";
 import { passwordCheckAllowed } from "./account-security";
-import { STAFF_DENIED } from "./staff-scope";
+import { STAFF_DENIED, staffMayNotTouch } from "./staff-scope";
 
 // The buyer's site wallet. Refunds can land here and later orders can be
 // paid from it, fully or in part. The balance is always the sum of the
@@ -153,8 +153,10 @@ export async function adjustBuyerWallet(
     const actor = await tx.user.findUnique({ where: { id: actorId } });
     if (!actor || actor.role !== "ADMIN" || actor.suspendedAt)
       throw new BuyerWalletError("غير مسموح");
-    // Creating money stays with the owner (a full admin).
-    if (actor.adminDataFrom) throw new BuyerWalletError(STAFF_DENIED);
+    // A staff admin can't adjust their own or another admin's balance.
+    const target = await tx.user.findUnique({ where: { id: userId }, select: { role: true } });
+    if (staffMayNotTouch(actor, { userIds: [userId], admin: target?.role === "ADMIN" }))
+      throw new BuyerWalletError(STAFF_DENIED);
     if (!(await bcrypt.compare(password, passwordHashFor(actor, "admin"))))
       throw new BuyerWalletError("الباسورد الحالي مش صحيح");
     await lockBuyer(tx, userId);

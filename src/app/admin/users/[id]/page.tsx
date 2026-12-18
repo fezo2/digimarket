@@ -56,6 +56,10 @@ export default async function UserDetail({
     },
   });
   if (!user) notFound();
+  // Staff admins can do what the owner does, but not on their own account or
+  // another admin's; the server checks this too.
+  const staffCan =
+    !admin.adminDataFrom || (user.id !== admin.id && user.role !== "ADMIN");
   const [spent, logs, walletBalance, walletEntries] = await Promise.all([
     db.order.aggregate({
       where: { buyerId: id, status: "PAID", createdAt: from },
@@ -172,7 +176,7 @@ export default async function UserDetail({
               <p className="text-sm text-slate-600">
                 {t("التحقق بخطوتين مفعّل من {when}.", { when: date(user.twoFactorEnabledAt) })}
               </p>
-              {!admin.adminDataFrom && (
+              {staffCan && (
                 <ActionForm action={userTwoFactorReset} button={t("إلغاء التحقق بخطوتين")}>
                   <input type="hidden" name="userId" value={user.id} />
                   <p className="text-xs text-slate-500">
@@ -205,7 +209,7 @@ export default async function UserDetail({
           ))}
           {!walletEntries.length && <p className="text-slate-500">{t("مفيش حركات")}</p>}
         </div>
-        {!admin.adminDataFrom && (
+        {staffCan && (
           <details>
             <summary className="cursor-pointer font-semibold">{t("تعديل الرصيد يدويًا")}</summary>
             <ActionForm action={buyerWalletAdjustment} button={t("سجّل التعديل")}>
