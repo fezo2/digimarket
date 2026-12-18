@@ -1546,4 +1546,5 @@ export const en: Record<string, string> = {
   "شغال: لو اشتريت اشتراك بمدة، هنبعتلك إيميل قبل ما يخلص بيوم عشان تجدده.": "On: if you buy a time-limited subscription, we'll email you a day before it ends so you can renew.",
   "شغّل التنبيه": "Turn on",
   "اقفل التنبيه": "Turn off",
+  "حسابك عليه التحقق بخطوتين. افتح المتجر من تطبيق تليجرام على الموبايل أو الكمبيوتر عشان تكتب الكود.": "Your account uses two-step sign in. Open the store from the Telegram app on your phone or computer to enter the code.",
 };

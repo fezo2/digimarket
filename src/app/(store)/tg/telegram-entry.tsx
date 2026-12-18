@@ -9,7 +9,7 @@ import { TELEGRAM_SCRIPT, telegramApp } from "@/components/telegram-bridge";
 type State =
   | { step: "loading" }
   | { step: "outside" }
-  | { step: "error"; suspended?: boolean }
+  | { step: "error"; suspended?: boolean; twoFactor?: boolean }
   | { step: "welcome"; name: string; to: string };
 
 // Telegram also puts the signed data in the page's hash, so sign in still
@@ -53,7 +53,11 @@ export function TelegramEntry({ bot, next }: { bot: string | null; next: string 
       };
       if (!res.ok || !body.to) {
         started.current = false;
-        setState({ step: "error", suspended: body.error === "suspended" });
+        setState({
+          step: "error",
+          suspended: body.error === "suspended",
+          twoFactor: body.error === "two-factor-embedded",
+        });
         return;
       }
       if (body.created) setState({ step: "welcome", name: body.name ?? "", to: body.to });
@@ -105,9 +109,11 @@ export function TelegramEntry({ bot, next }: { bot: string | null; next: string 
           <p className="text-slate-600">
             {state.suspended
               ? t("كلّم الدعم لو شايف إن في غلط.")
-              : t("اقفل المتجر وافتحه تاني من البوت. لو المشكلة فضلت كلّم الدعم.")}
+              : state.twoFactor
+                ? t("حسابك عليه التحقق بخطوتين. افتح المتجر من تطبيق تليجرام على الموبايل أو الكمبيوتر عشان تكتب الكود.")
+                : t("اقفل المتجر وافتحه تاني من البوت. لو المشكلة فضلت كلّم الدعم.")}
           </p>
-          {!state.suspended && (
+          {!state.suspended && !state.twoFactor && (
             <button type="button" className="btn-primary" onClick={() => void signIn()}>
               {t("حاول تاني")}
             </button>

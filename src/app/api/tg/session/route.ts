@@ -3,7 +3,8 @@ import { cookies } from "next/headers";
 import { createSession, currentSite, embeddedCookie } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { safeRedirectPath } from "@/lib/sites";
-import { startTarget, verifyInitData } from "@/lib/telegram-webapp";
+import { startTarget, telegramSignInStep, verifyInitData } from "@/lib/telegram-webapp";
+import { issueTwoFactorTicket } from "@/lib/two-factor";
 import {
   TG_MODE_COOKIE,
   TelegramSignInError,
@@ -36,10 +37,18 @@ export async function POST(req: NextRequest) {
   }
 
   const embedded = body?.embedded === true;
-  await createSession(
-    { userId: result.user.id, role: result.user.role, sessionVersion: result.user.sessionVersion },
-    { embedded },
-  );
+  const step = telegramSignInStep(result.user, embedded);
+  if (step === "two-factor-embedded")
+    return NextResponse.json({ error: "two-factor-embedded" }, { status: 403 });
+  const to = await landing(safeRedirectPath(body?.next), data.startParam);
+  const session = {
+    userId: result.user.id,
+    role: result.user.role,
+    sessionVersion: result.user.sessionVersion,
+  };
+  // Two-step sign in turned on: the code page finishes the sign in.
+  if (step === "two-factor") await issueTwoFactorTicket({ ...session, next: to });
+  else await createSession(session, { embedded });
   (await cookies()).set(TG_MODE_COOKIE, "1", {
     httpOnly: true,
     ...embeddedCookie(embedded),
@@ -48,7 +57,7 @@ export async function POST(req: NextRequest) {
   });
 
   return NextResponse.json({
-    to: await landing(safeRedirectPath(body?.next), data.startParam),
+    to: step === "two-factor" ? "/login/2fa" : to,
     created: result.created,
     name: result.user.name,
   });

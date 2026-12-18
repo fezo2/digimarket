@@ -6,6 +6,7 @@ import {
   isPlaceholderEmail,
   readAccountLinkCode,
   startTarget,
+  telegramSignInStep,
   telegramDisplayName,
   telegramEmail,
   verifyInitData,
@@ -95,4 +96,11 @@ test("only the Telegram store may be framed, and only by Telegram Web", async ()
     contentSecurityPolicy("n", env, { telegram: true }),
     /frame-ancestors https:\/\/web\.telegram\.org(;|$)/,
   );
+});
+
+test("accounts with two-step sign in still need their code", () => {
+  assert.equal(telegramSignInStep({ twoFactorEnabledAt: null }, false), "session");
+  assert.equal(telegramSignInStep({ twoFactorEnabledAt: null }, true), "session");
+  assert.equal(telegramSignInStep({ twoFactorEnabledAt: new Date() }, false), "two-factor");
+  assert.equal(telegramSignInStep({ twoFactorEnabledAt: new Date() }, true), "two-factor-embedded");
 });
