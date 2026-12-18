@@ -60,6 +60,7 @@ export default async function AdminLayout({
               { href: "/admin/kyc", label: t("طلبات التوثيق"), icon: "idcard", count: kyc },
               { href: "/admin/support", label: t("دعم التجار"), icon: "support", count: support },
               { href: "/admin/buyer-support", label: t("دعم الزباين"), icon: "support" },
+              { href: "/admin/telegram-store", label: t("متجر تليجرام"), icon: "send" },
             ],
           },
           {

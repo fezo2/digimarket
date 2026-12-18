@@ -9,7 +9,7 @@ import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
 import { manualActionError, submitManualPayment } from "@/lib/manual-payments";
 import { startAutoPayment } from "@/lib/auto-payments";
-import { OrderError } from "@/lib/orders";
+import { OrderError, amountDue } from "@/lib/orders";
 import { sendOrderEmailSoon } from "@/lib/order-emails";
 import type { ActionState } from "@/components/action-form";
 
@@ -44,13 +44,13 @@ export async function sendManualPayment(
   after(async () => {
     const order = await db.order.findUnique({
       where: { id },
-      select: { number: true, total: true },
+      select: { number: true, total: true, walletAmount: true },
     });
     if (order)
       await alertAdmin(
         [
           "💳 تحويل يدوي جديد مستني تأكيدك",
-          `طلب #${order.number} · ${formatEGP(order.total)}`,
+          `طلب #${order.number} · ${formatEGP(amountDue(order))}`,
           siteHref("admin", "/admin/payments"),
         ].join("\n"),
       );

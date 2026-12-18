@@ -9,6 +9,9 @@ export const PATH_HEADER = "x-dm-path";
 // Language picked by a ?lang= link (hreflang URLs), read before the cookie.
 export const LANG_HEADER = "x-dm-lang";
 
+// Set while the store is open inside Telegram (the Mini App at /tg).
+export const TG_MODE_COOKIE = "dm_tg";
+
 // Holds the id of a sign-up waiting for its emailed code.
 export const SIGNUP_COOKIE = "dm_signup";
 

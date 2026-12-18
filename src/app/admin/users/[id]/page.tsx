@@ -7,6 +7,9 @@ import { db } from "@/lib/db";
 import { ActionForm } from "@/components/action-form";
 import { userLogout, userProfile, userSuspension, userTwoFactorReset } from "../../control-actions";
 import { AuditList } from "../../audit-list";
+import { buyerBalance } from "@/lib/buyer-wallet";
+import { walletEntryLabels } from "@/lib/buyer-wallet-labels";
+import { buyerWalletAdjustment } from "./wallet-actions";
 
 export async function generateMetadata() {
   return { title: (await i18n()).t("حساب مستخدم") };
@@ -53,7 +56,7 @@ export default async function UserDetail({
     },
   });
   if (!user) notFound();
-  const [spent, logs] = await Promise.all([
+  const [spent, logs, walletBalance, walletEntries] = await Promise.all([
     db.order.aggregate({
       where: { buyerId: id, status: "PAID", createdAt: from },
       _sum: { total: true },
@@ -62,6 +65,13 @@ export default async function UserDetail({
       where: { targetId: { in: [id, user.seller?.id ?? id] }, createdAt: from },
       orderBy: { createdAt: "desc" },
       take: 20,
+    }),
+    buyerBalance(id),
+    db.buyerWalletEntry.findMany({
+      where: { userId: id, createdAt: from },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      take: 20,
+      include: { order: { select: { id: true, number: true } } },
     }),
   ]);
 
@@ -174,6 +184,51 @@ export default async function UserDetail({
           )}
         </section>
       </div>
+
+      <section className="card space-y-4 p-5">
+        <h2 className="font-bold">
+          {t("رصيد المشتري في الموقع:")} {money(walletBalance)}
+        </h2>
+        <div className="divide-y text-sm">
+          {walletEntries.map((e) => (
+            <div key={e.id} className="flex flex-wrap gap-3 py-2">
+              <span>{t(walletEntryLabels[e.type])}</span>
+              {e.order && (
+                <Link className="underline" href={`/admin/orders/${e.order.id}`}>
+                  #{e.order.number}
+                </Link>
+              )}
+              <span dir="ltr">{e.amount > 0 ? "+" : "−"}{money(Math.abs(e.amount))}</span>
+              {e.note && <span className="text-slate-500">{e.note}</span>}
+              <span className="ms-auto text-slate-500">{date(e.createdAt)}</span>
+            </div>
+          ))}
+          {!walletEntries.length && <p className="text-slate-500">{t("مفيش حركات")}</p>}
+        </div>
+        {!admin.adminDataFrom && (
+          <details>
+            <summary className="cursor-pointer font-semibold">{t("تعديل الرصيد يدويًا")}</summary>
+            <ActionForm action={buyerWalletAdjustment} button={t("سجّل التعديل")}>
+              <input type="hidden" name="userId" value={id} />
+              <p className="text-sm text-slate-500">
+                {t("مثلًا لو حوّلت له فلوسه برّه الموقع اخصمها من هنا. كل تعديل بيتسجل في سجل الإدارة.")}
+              </p>
+              <label className="label">
+                {t("المبلغ بالجنيه (السالب للخصم)")}
+                <input className="input" name="amount" required maxLength={11} />
+              </label>
+              <label className="label">
+                {t("السبب (المشتري بيشوفه)")}
+                <textarea className="input" name="note" required maxLength={1000} />
+              </label>
+              <label className="label">
+                {t("باسورد الأدمن الحالي")}
+                <input className="input" name="password" type="password" autoComplete="current-password" required maxLength={200} />
+              </label>
+            </ActionForm>
+          </details>
+        )}
+      </section>
 
       <section className="card p-5">
         <h2 className="mb-3 font-bold">{t("آخر الطلبات")}</h2>

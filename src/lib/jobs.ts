@@ -9,6 +9,7 @@ export const jobs = [
   "cleanup",
   "supplier-sync",
   "checkout-reminders",
+  "renewal-reminders",
   "indexnow",
   "hourly",
 ] as const;
@@ -51,6 +52,7 @@ export async function runHourly(now = new Date()) {
     ["release-expired-orders", () => runJob("release-expired-orders")],
     ["supplier-sync", () => runJob("supplier-sync")],
     ["checkout-reminders", () => runJob("checkout-reminders")],
+    ["renewal-reminders", () => runJob("renewal-reminders")],
     ["indexnow", () => runJob("indexnow")],
     [
       "seller-api",
@@ -73,6 +75,8 @@ export async function runJob(job: string): Promise<unknown> {
   if (job === "send-notifications") return sendNotifications();
   if (job === "checkout-reminders")
     return (await import("./checkout-reminders")).sendCheckoutReminders();
+  if (job === "renewal-reminders")
+    return (await import("./renewal-reminders")).sendRenewalReminders();
   if (job === "indexnow")
     return (await import("./indexnow")).submitRecentChanges();
   if (job === "supplier-sync")

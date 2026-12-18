@@ -5,6 +5,7 @@
 export function contentSecurityPolicy(
   nonce: string,
   env: NodeJS.ProcessEnv = process.env,
+  options: { telegram?: boolean } = {},
 ) {
   const dev = env.NODE_ENV !== "production";
   const r2 = /^[a-zA-Z0-9]+$/.test(env.R2_ACCOUNT_ID || "")
@@ -12,7 +13,7 @@ export function contentSecurityPolicy(
     : "";
   return [
     "default-src 'self'",
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' https://challenges.cloudflare.com${dev ? " 'unsafe-eval'" : ""}`,
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' https://challenges.cloudflare.com https://telegram.org${dev ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' https://fonts.gstatic.com",
     `img-src 'self' data: blob:${r2}`,
@@ -21,7 +22,9 @@ export function contentSecurityPolicy(
     "form-action 'self' https://accept.paymob.com https://payments.kashier.io",
     "object-src 'none'",
     "base-uri 'self'",
-    "frame-ancestors 'none'",
+    // The Telegram store may sit in Telegram Web's frame; nothing else may
+    // frame any page.
+    options.telegram ? "frame-ancestors https://web.telegram.org" : "frame-ancestors 'none'",
     ...(dev ? [] : ["upgrade-insecure-requests"]),
   ].join("; ");
 }

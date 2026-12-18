@@ -78,7 +78,7 @@ export async function refundThroughKashier(actorId: string, orderId: string) {
     actorId,
     orderId,
     (result.status === "PENDING" ? "pending:" : "") + (result.transactionId ?? "kashier"),
-    order.paidAmount ?? order.total,
+    (order.paidAmount ?? order.total) - order.walletAmount,
   );
   return result.status;
 }

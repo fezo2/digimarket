@@ -124,7 +124,7 @@ test("seller tools against PostgreSQL", async (t) => {
       );
     });
 
-    await t.test("seller refunds their own sale, admin then pays the buyer", async () => {
+    await t.test("seller refunds their own sale into the buyer's wallet", async () => {
       const wallet = await import("../../src/lib/wallet");
       const { sellerBalance } = await import("../../src/lib/ledger");
       const item = await db.orderItem.findFirstOrThrow({
@@ -142,7 +142,11 @@ test("seller tools against PostgreSQL", async (t) => {
       assert.equal(before.total - after.total, item.sellerNet);
       const order = await db.order.findUniqueOrThrow({ where: { id: orderId } });
       assert.equal(order.status, "REFUNDED");
-      assert.equal(order.refundPaidAt, null);
+      // Seller refunds go straight to the buyer's site wallet.
+      assert.equal(order.refundMethod, "wallet");
+      assert.ok(order.refundPaidAt);
+      const { buyerBalance } = await import("../../src/lib/buyer-wallet");
+      assert.equal(await buyerBalance(buyer.id), item.order.total);
       assert.equal(
         (await db.orderItem.findUniqueOrThrow({ where: { id: item.id } })).refundedAmount,
         item.total,
@@ -155,7 +159,7 @@ test("seller tools against PostgreSQL", async (t) => {
         data: { email: `${key}-admin@test.local`, name: "ادمن", passwordHash: "x", role: "ADMIN" },
       });
       users.push(admin.id);
-      assert.equal(await wallet.markRefundPaid(admin.id, orderId), true);
+      // Nothing is left for the admin to pay back.
       assert.equal(await wallet.markRefundPaid(admin.id, orderId), false);
     });
 

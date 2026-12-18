@@ -9,9 +9,21 @@ export const MAX_DELAY_MINUTES = 24 * 60;
 
 // The unsubscribe link carries the user id and an HMAC of it, so it works
 // without signing in and can't be forged for someone else.
-export function unsubscribeToken(userId: string, secret: string) {
+// Each kind of reminder has its own switch, so its own token: a checkout link
+// can't turn off renewal reminders. Old checkout links stay valid.
+export type ReminderKind = "checkout" | "renewal";
+
+export function reminderKind(value: string | null | undefined): ReminderKind {
+  return value === "renewal" ? "renewal" : "checkout";
+}
+
+export function unsubscribeToken(
+  userId: string,
+  secret: string,
+  kind: ReminderKind = "checkout",
+) {
   return createHmac("sha256", secret)
-    .update("checkout-reminders:" + userId)
+    .update(`${kind}-reminders:` + userId)
     .digest("hex");
 }
 
@@ -19,19 +31,27 @@ export function unsubscribeTokenValid(
   userId: string,
   token: string,
   secret: string | undefined,
+  kind: ReminderKind = "checkout",
 ) {
   if (!secret || !userId || !/^[a-f0-9]{64}$/.test(token)) return false;
   return timingSafeEqual(
-    Buffer.from(unsubscribeToken(userId, secret), "hex"),
+    Buffer.from(unsubscribeToken(userId, secret, kind), "hex"),
     Buffer.from(token, "hex"),
   );
 }
 
-export function unsubscribeLinks(origin: string, userId: string, secret: string) {
-  const query = new URLSearchParams({
+export function unsubscribeLinks(
+  origin: string,
+  userId: string,
+  secret: string,
+  kind: ReminderKind = "checkout",
+) {
+  const params = new URLSearchParams({
     u: userId,
-    t: unsubscribeToken(userId, secret),
-  }).toString();
+    t: unsubscribeToken(userId, secret, kind),
+  });
+  if (kind !== "checkout") params.set("k", kind);
+  const query = params.toString();
   return {
     page: `${origin}/unsubscribe?${query}`,
     oneClick: `${origin}/api/unsubscribe?${query}`,

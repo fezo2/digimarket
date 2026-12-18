@@ -4,7 +4,7 @@ import { z } from "zod";
 import { requireUser } from "@/lib/auth";
 import { getPaymentProvider } from "@/lib/payments";
 import { db } from "@/lib/db";
-import { markOrderPaid } from "@/lib/orders";
+import { amountDue, markOrderPaid } from "@/lib/orders";
 
 export async function testPayment(
   id: string,
@@ -25,7 +25,7 @@ export async function testPayment(
   await markOrderPaid(id, {
     provider: "test",
     reference: `test-${Date.now()}`,
-    amount: order.total,
+    amount: amountDue(order),
   });
   redirect(`/account/orders/${id}`);
 }

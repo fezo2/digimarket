@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { getPaymentProvider } from "@/lib/payments";
 import { db } from "@/lib/db";
-import { releaseExpiredOrders } from "@/lib/orders";
+import { releaseExpiredOrders, amountDue } from "@/lib/orders";
 import { TestForm } from "./test-form";
 
 export default async function TestPayment({
@@ -18,14 +18,15 @@ export default async function TestPayment({
   await releaseExpiredOrders();
   const order = await db.order.findFirst({
     where: { id, buyerId: user.id, paymentProvider: "test" },
-    select: { number: true, total: true, status: true },
+    select: { number: true, total: true,
+      walletAmount: true, status: true },
   });
   if (!order) notFound();
   if (order.status !== "PENDING_PAYMENT") redirect(`/account/orders/${id}`);
   return (
     <div className="mx-auto max-w-xl space-y-5 px-4 py-8">
       <h1 className="text-2xl font-bold">{t("دفع تجريبي — طلب #")}{order.number}</h1>
-      <p>{t("المبلغ: ")}{money(order.total)}</p>
+      <p>{t("المبلغ: ")}{money(amountDue(order))}</p>
       <p>{t("دي تجربة، مفيش فلوس هتتخصم.")}</p>
       <TestForm id={id} />
     </div>

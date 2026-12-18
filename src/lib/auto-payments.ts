@@ -4,7 +4,7 @@ import { Prisma } from "@prisma/client";
 import { db } from "./db";
 import { formatEGP } from "./money";
 import { alertAdmin } from "./notifications";
-import { lockOrder, markOrderPaid, OrderError } from "./orders";
+import { amountDue, lockOrder, markOrderPaid, OrderError } from "./orders";
 import { manualConfig } from "./payments/config";
 import { normalizeAccount, parseNotice } from "./payments/sms-parse";
 import { siteHref } from "./sites";
@@ -73,6 +73,7 @@ export async function startAutoPayment(
       order.expiresAt <= new Date()
     )
       throw new OrderError("مدة الطلب انتهت، ابدأ طلب جديد");
+    const due = amountDue(order);
     if (order.payAmount)
       return tx.order.update({
         where: { id: orderId },
@@ -83,21 +84,21 @@ export async function startAutoPayment(
         await tx.order.findMany({
           where: {
             paymentProvider: "manual",
-            payAmount: { gte: order.total, lt: order.total + 100 },
+            payAmount: { gte: due, lt: due + 100 },
             createdAt: { gt: new Date(Date.now() - 2 * LATE_PAYMENT_MS) },
           },
           select: { payAmount: true },
         })
       ).map((o) => o.payAmount),
     );
-    const free = Array.from({ length: 99 }, (_, i) => order.total + i + 1).filter(
+    const free = Array.from({ length: 99 }, (_, i) => due + i + 1).filter(
       (a) => !taken.has(a),
     );
     // All 99 in use (very unlikely): reuse one; matching by the sender's
     // number still works, and an ambiguous transfer goes to the admin.
     const payAmount = free.length
       ? free[randomInt(free.length)]
-      : order.total + randomInt(1, 100);
+      : due + randomInt(1, 100);
     return tx.order.update({
       where: { id: orderId },
       data: { payFrom, payAmount },
@@ -170,13 +171,18 @@ export async function handlePaymentNotice(input: {
         id: true,
         number: true,
         total: true,
+        walletAmount: true,
         payAmount: true,
         payFrom: true,
         manualPayment: { select: { reference: true, status: true } },
       },
       take: 500,
     });
-    pick = pickOrder(parsed, candidates);
+    // Matched on what the buyer has to transfer (the wallet paid the rest).
+    pick = pickOrder(
+      parsed,
+      candidates.map((c) => ({ ...c, total: amountDue(c) })),
+    );
     note = pick.reason;
   }
 
@@ -262,16 +268,17 @@ export async function handlePaymentNotice(input: {
 async function payNoticeOrder(noticeId: string, orderId: string) {
   const order = await db.order.findUnique({
     where: { id: orderId },
-    select: { total: true },
+    select: { total: true, walletAmount: true },
   });
   if (!order) return false;
+  const due = amountDue(order);
   // A transfer the buyer also reported by hand is closed with it, so the
   // admin queue does not ask to confirm it again.
   await db.manualPayment.updateMany({
     where: { orderId, status: "SUBMITTED" },
     data: {
       status: "CONFIRMED",
-      receivedAmount: order.total,
+      receivedAmount: due,
       reviewNote: "تأكيد من رسالة التحويل",
       reviewedAt: new Date(),
     },
@@ -281,7 +288,7 @@ async function payNoticeOrder(noticeId: string, orderId: string) {
   await markOrderPaid(orderId, {
     provider: "manual",
     reference: "sms:" + noticeId,
-    amount: order.total,
+    amount: due,
   });
   const paid = await db.order.findUnique({
     where: { id: orderId },

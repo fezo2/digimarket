@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { PricingError } from "@/lib/pricing";
 import { requireUser, requireVerifiedUser } from "@/lib/auth";
-import { applyCoupon, cancelPendingOrder, preparePayment, OrderError } from "@/lib/orders";
+import { applyCoupon, cancelPendingOrder, markOrderPaid, preparePayment, OrderError } from "@/lib/orders";
 import { getPaymentProvider } from "@/lib/payments";
 import { kashierPreview } from "@/lib/payments/config";
 import { withinLimit } from "@/lib/account-security";
@@ -43,12 +43,21 @@ export async function payNow(
   let url: string;
   try {
     const method = form?.get("method");
-    const provider = getPaymentProvider(
-      typeof method === "string" ? method : undefined,
-      kashierPreview(user),
-    );
-    const order = await preparePayment(id, user.id, provider.name);
-    url = await provider.createPayment(order);
+    // The site wallet pays first: all of the order (method "wallet") or part
+    // of it, with the chosen method asked for the rest.
+    const useWallet = method === "wallet" || form?.get("wallet") === "1";
+    const provider =
+      method === "wallet"
+        ? null
+        : getPaymentProvider(typeof method === "string" ? method : undefined, kashierPreview(user));
+    const order = await preparePayment(id, user.id, provider?.name ?? "wallet", useWallet);
+    if (order.walletPaid) {
+      await markOrderPaid(id, { provider: "wallet", reference: "wallet:" + id, amount: 0 });
+      url = `/account/orders/${id}`;
+    } else {
+      if (!provider) throw new OrderError("رصيدك مش كفاية لدفع الطلب كله");
+      url = await provider.createPayment(order);
+    }
   } catch (error) {
     if (error instanceof OrderError || error instanceof PricingError)
       return { error: error.message };

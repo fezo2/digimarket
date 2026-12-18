@@ -1,4 +1,5 @@
 import { i18n } from "@/lib/prefs";
+import { amountDue } from "@/lib/orders";
 import Link from "next/link";
 import { adminFrom, requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -42,6 +43,7 @@ export default async function AdminManualPayments({
           id: true,
           number: true,
           total: true,
+      walletAmount: true,
           status: true,
           reviewReason: true,
           buyer: { select: { name: true } },
@@ -73,7 +75,7 @@ export default async function AdminManualPayments({
       {payments.map((p) => (
         <section className="card space-y-3 p-5" key={p.id}>
           <h2 className="text-xl font-bold">
-            {t("طلب #")}{p.order.number} · {money(p.order.total)}
+            {t("طلب #")}{p.order.number} · {money(amountDue(p.order))}
           </h2>
           <p>
             {t("المشتري: ")}{p.order.buyer.name} ·{" "}
@@ -125,7 +127,7 @@ export default async function AdminManualPayments({
                     name="amount"
                     dir="ltr"
                     required
-                    defaultValue={(p.order.total / 100).toFixed(2)}
+                    defaultValue={(amountDue(p.order) / 100).toFixed(2)}
                   />
                 </label>
                 <label className="label">

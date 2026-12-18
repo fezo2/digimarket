@@ -3,7 +3,9 @@ import { Cairo } from "next/font/google";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { PortalHeader } from "@/components/portal-header";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { TelegramBridge } from "@/components/telegram-bridge";
+import { TG_MODE_COOKIE } from "@/lib/telegram-app";
 import { currentSite, getCurrentUser } from "@/lib/auth";
 import { PATH_HEADER } from "@/lib/sites";
 import { SITE_NAME, SITE_NAME_EN } from "@/lib/config";
@@ -56,6 +58,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const path = (await headers()).get(PATH_HEADER) ?? "";
   const shell =
     (path === "/seller" || path.startsWith("/seller/")) && !!(await getCurrentUser())?.seller;
+  // The store opened inside Telegram (see app/(store)/tg): no footer, and
+  // Telegram's own back button and full-height view. /tg sets itself up.
+  const telegram = site === "store" && (await cookies()).get(TG_MODE_COOKIE)?.value === "1";
   return (
     <html
       lang={lang}
@@ -66,7 +71,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <I18nProvider lang={lang}>
           {shell ? null : site === "store" ? <Header /> : <PortalHeader site={site} />}
           <main className="flex-1">{children}</main>
-          {site === "store" && !shell && <Footer />}
+          {site === "store" && !shell && !telegram && <Footer />}
+          {telegram && path !== "/tg" && <TelegramBridge />}
         </I18nProvider>
       </body>
     </html>

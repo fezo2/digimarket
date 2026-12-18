@@ -1,4 +1,5 @@
 import "server-only";
+import { isPlaceholderEmail } from "./telegram-webapp";
 import { randomBytes } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { Prisma } from "@prisma/client";
@@ -208,6 +209,8 @@ export async function sendEmail(
   text: string,
   headers?: Record<string, string>,
 ) {
+  // Accounts made from Telegram have no inbox (see telegram-webapp.ts).
+  if (isPlaceholderEmail(to)) return;
   if (process.env.NODE_ENV !== "production") {
     console.log(`Development email to ${to}: ${subject}\n${text}`);
     return;

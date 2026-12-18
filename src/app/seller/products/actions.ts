@@ -79,6 +79,13 @@ export async function saveProduct(_: State, form: FormData): Promise<State> {
   const storeCategoryId = String(form.get("storeCategoryId") ?? "") || null;
   if (storeCategoryId && !idInput.safeParse(storeCategoryId).success)
     return { error: "اختار تصنيف صحيح" };
+  // Also kept out of review: it only drives the renewal reminder email.
+  // Blank = read it from the title or the chosen option.
+  const rawDays = String(form.get("subscriptionDays") ?? "").trim();
+  const days = z.coerce.number().int().min(0).max(1095).safeParse(rawDays);
+  if (rawDays && !days.success)
+    return { error: "مدة الاشتراك لازم تكون عدد أيام من 0 لـ 1095" };
+  const subscriptionDays = rawDays && days.success ? days.data : null;
   let savedId = "";
   let uploadedFileKey: string | undefined;
   try {
@@ -179,6 +186,7 @@ export async function saveProduct(_: State, form: FormData): Promise<State> {
           minQty: v.minQty,
           maxQty: v.maxQty,
           warrantyDays: v.warrantyDays,
+          subscriptionDays,
           status,
           reviewNote: status === "PAUSED" ? old?.reviewNote ?? null : null,
           // Delivery from the seller's own system (API) is for code products only.
@@ -290,6 +298,7 @@ export async function manageProduct(_: State, form: FormData): Promise<State> {
           minQty: p.minQty,
           maxQty: p.maxQty,
           warrantyDays: p.warrantyDays,
+          subscriptionDays: p.subscriptionDays,
           status: "DRAFT",
           salesEnabled: true,
           options: {
