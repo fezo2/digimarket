@@ -59,14 +59,15 @@ test("two-step sign in and seller staff against PostgreSQL", async (t) => {
       await assert.rejects(tf.spendSecondFactor(u.id, "zzzz-zzzz"), /محاولات كتير/);
     });
 
-    await t.test("full admin resets it, staff admin can't", async () => {
+    await t.test("any admin resets it, staff never on an admin", async () => {
       const full = await user("full", { role: "ADMIN" });
       const staffAdmin = await user("staffadmin", { role: "ADMIN", adminDataFrom: new Date() });
       const u = await user("lost");
       const setup = await tf.startTwoFactorSetup(u.id);
       await tf.confirmTwoFactorSetup(u.id, totpCode(setup.secret, totpStep()));
-      await assert.rejects(admin.resetUserTwoFactor(staffAdmin.id, u.id));
-      assert.equal(await admin.resetUserTwoFactor(full.id, u.id), true);
+      // Staff admins have owner powers, but not on another admin's account.
+      await assert.rejects(admin.resetUserTwoFactor(staffAdmin.id, full.id));
+      assert.equal(await admin.resetUserTwoFactor(staffAdmin.id, u.id), true);
       const after = await db.user.findUniqueOrThrow({ where: { id: u.id } });
       assert.equal(after.twoFactorEnabledAt, null);
       assert.equal(after.sessionVersion, u.sessionVersion + 1);

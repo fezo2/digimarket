@@ -554,8 +554,10 @@ export async function adjustLedger(
     throw new WalletError("محاولات كتير، جرّب بعد شوية");
   return db.$transaction(async (tx) => {
     const actor = await admin(tx, actorId);
-    // Creating money out of nothing stays with the owner (a full admin).
-    if (actor.adminDataFrom) throw new WalletError(STAFF_DENIED);
+    // A staff admin can't adjust the balance of their own store.
+    const owner = await tx.sellerProfile.findUnique({ where: { id: sellerId }, select: { userId: true } });
+    if (owner && staffMayNotTouch(actor, { userIds: [owner.userId] }))
+      throw new WalletError(STAFF_DENIED);
     if (!(await bcrypt.compare(password, passwordHashFor(actor, "admin"))))
       throw new WalletError("الباسورد الحالي مش صحيح");
     await lockSeller(tx, sellerId);

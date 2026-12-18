@@ -134,21 +134,24 @@ export async function requireAdmin() {
   return user;
 }
 
-// A staff admin (adminDataFrom set) has every admin tool but only sees
-// records created on or after that date. Null means a full admin.
-export function adminFrom(user: { adminDataFrom: Date | null }) {
-  return user.adminDataFrom ? { gte: user.adminDataFrom } : undefined;
+// Every admin, staff or owner, sees all records. Staff admins used to see only
+// records from a start date; the owner asked (2026-12-18) for staff to have
+// every owner power except deleting, so these no longer narrow anything.
+// Kept so the pages that call them need no change.
+export function adminFrom(
+  _user: { adminDataFrom: Date | null },
+): { gte: Date } | undefined {
+  return undefined;
 }
 
-// True when a staff admin is looking at something older than their start.
 export function hiddenFromAdmin(
-  user: { adminDataFrom: Date | null },
-  createdAt: Date,
+  _user: { adminDataFrom: Date | null },
+  _createdAt: Date,
 ) {
-  return Boolean(user.adminDataFrom && createdAt < user.adminDataFrom);
+  return false;
 }
 
-// Managing admins stays with full admins, so staff can't widen their view.
+// Adding and removing admins stays with the owner (full admin).
 export async function requireFullAdmin() {
   const user = await requireAdmin();
   if (user.adminDataFrom) redirect("/admin");

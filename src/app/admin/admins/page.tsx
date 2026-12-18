@@ -2,7 +2,7 @@ import { i18n } from "@/lib/prefs";
 import { requireFullAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { ActionForm } from "@/components/action-form";
-import { addStaff, removeStaff, staffDate } from "./actions";
+import { addStaff, removeStaff } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -10,12 +10,8 @@ export async function generateMetadata() {
   return { title: (await i18n()).t("حسابات الأدمن") };
 }
 
-// yyyy-mm-dd in Cairo time, for <input type="date">.
-const ymd = (d: Date) =>
-  new Date(d.getTime() + 2 * 3600000).toISOString().slice(0, 10);
-
 export default async function Admins() {
-  const { t, day } = await i18n();
+  const { t } = await i18n();
   const me = await requireFullAdmin();
   const admins = await db.user.findMany({
     where: { role: "ADMIN" },
@@ -32,11 +28,11 @@ export default async function Admins() {
     <div className="space-y-5">
       <h1 className="text-2xl font-bold">{t("حسابات الأدمن")}</h1>
       <p className="text-sm text-slate-500">
-        {t("الأدمن المحدود عنده كل أدوات لوحة الأدمن، بس مش بيشوف أي طلبات أو تحويلات أو شكاوى أو رسائل أو حركات حصلت قبل تاريخ البداية بتاعه، ومايقدرش يضيف أدمن تاني.")}
+        {t("الأدمن المساعد يقدر يعمل كل حاجة الأونر بيعملها ويشوف كل البيانات: يوافق على المنتجات والتجار والتوثيق والتحويلات والسحب، ويتحكم في الحسابات. بس مايقدرش يحذف حاجة، ولا يضيف أو يشيل أدمن، ولا يعمل حاجة على حسابه هو أو متجره أو حساب أدمن تاني.")}
       </p>
 
       <section className="card space-y-4 p-5">
-        <h2 className="font-bold">{t("ضيف أدمن محدود")}</h2>
+        <h2 className="font-bold">{t("ضيف أدمن مساعد")}</h2>
         <ActionForm action={addStaff} button={t("ضيف الأدمن")}>
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="label">
@@ -60,13 +56,6 @@ export default async function Admins() {
                 {t("لو الإيميل ده عنده حساب على الموقع سيب الباسورد فاضي، هيدخل بالباسورد بتاعه.")}
               </span>
             </label>
-            <label className="label">
-              {t("يشوف البيانات من تاريخ")}
-              <input className="input" name="dataFrom" type="date" dir="ltr" />
-              <span className="text-xs text-slate-500">
-                {t("لو سبته فاضي هيشوف اللي هيحصل من دلوقتي بس.")}
-              </span>
-            </label>
           </div>
         </ActionForm>
       </section>
@@ -80,34 +69,15 @@ export default async function Admins() {
                 {a.email}
               </span>
               <span className="badge">
-                {a.adminDataFrom ? t("أدمن محدود") : t("أدمن كامل")}
+                {a.adminDataFrom ? t("أدمن مساعد") : t("أونر")}
               </span>
               {a.id === me.id && <span className="badge">{t("إنت")}</span>}
               {a.suspendedAt && <span className="badge">{t("موقوف")}</span>}
             </div>
             {a.adminDataFrom && (
-              <>
-                <p className="text-sm">
-                  {t("بيشوف من: ")}
-                  {day(a.adminDataFrom)}
-                </p>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <ActionForm action={staffDate} button={t("غيّر التاريخ")}>
-                    <input type="hidden" name="userId" value={a.id} />
-                    <input
-                      className="input"
-                      name="dataFrom"
-                      type="date"
-                      dir="ltr"
-                      defaultValue={ymd(a.adminDataFrom)}
-                      required
-                    />
-                  </ActionForm>
-                  <ActionForm action={removeStaff} button={t("شيل صلاحية الأدمن")}>
-                    <input type="hidden" name="userId" value={a.id} />
-                  </ActionForm>
-                </div>
-              </>
+              <ActionForm action={removeStaff} button={t("شيل صلاحية الأدمن")}>
+                <input type="hidden" name="userId" value={a.id} />
+              </ActionForm>
             )}
           </div>
         ))}

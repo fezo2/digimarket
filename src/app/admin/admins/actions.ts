@@ -5,7 +5,6 @@ import {
   addStaffAdmin,
   adminActionError,
   removeStaffAdmin,
-  setStaffDataFrom,
 } from "@/lib/admin-control";
 import type { ActionState } from "@/components/action-form";
 
@@ -38,16 +37,6 @@ export async function addStaff(
         dataFrom: text(form, "dataFrom"),
       }),
     "الأدمن اتضاف، يقدر يدخل دلوقتي من موقع الأدمن",
-  );
-}
-
-export async function staffDate(
-  _: ActionState,
-  form: FormData,
-): Promise<ActionState> {
-  return run(
-    (a) => setStaffDataFrom(a, text(form, "userId"), text(form, "dataFrom")),
-    "التاريخ اتغيّر",
   );
 }
 

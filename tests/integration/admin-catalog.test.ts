@@ -56,6 +56,12 @@ test("admin adds a category and moves a product into it", async () => {
     await assert.rejects(catalog.deleteEmptyCategory(admin.id, child.id), /منتجات/);
     await assert.rejects(catalog.deleteEmptyCategory(admin.id, root.id), /منتجات/);
     const spare = await catalog.createCategory(admin.id, { nameAr: "فاضي", nameEn: `Empty ${key}`, parentId: root.id, percent: "10" });
+    // A staff admin has owner powers except deleting.
+    const staff = await db.user.create({
+      data: { email: `${key}-staff@test.local`, name: "مساعد", passwordHash: "x", role: "ADMIN", adminDataFrom: new Date() },
+    });
+    users.push(staff.id);
+    await assert.rejects(catalog.deleteEmptyCategory(staff.id, spare.id), /الحذف للأونر بس/);
     assert.equal(await catalog.deleteEmptyCategory(admin.id, spare.id), true);
     assert.equal(await db.category.findUnique({ where: { id: spare.id } }), null);
   } finally {
