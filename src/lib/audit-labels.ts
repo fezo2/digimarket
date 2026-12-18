@@ -26,6 +26,7 @@ const LABELS: Record<string, string> = {
   "category.created": "إضافة قسم",
   "category.deleted": "حذف قسم فاضي",
   "product.resumed": "تشغيل منتج",
+  "product.price_api": "تغيير سعر من API البائع",
   "review.hidden": "إخفاء تقييم",
   "review.unhidden": "إظهار تقييم",
   "seller.payout_account_changed": "تغيير حساب استلام الأرباح",

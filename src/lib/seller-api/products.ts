@@ -118,6 +118,21 @@ export async function updateProduct(
       data,
       include: withStock,
     });
+    // Prices changed through the API skip review, so the admin can trace them.
+    if (saved.price !== p.price || saved.compareAtPrice !== p.compareAtPrice)
+      await tx.auditLog.create({
+        data: {
+          actorId: seller.userId,
+          action: "product.price_api",
+          targetId: p.id,
+          data: JSON.stringify({
+            from: p.price,
+            to: saved.price,
+            compareFrom: p.compareAtPrice,
+            compareTo: saved.compareAtPrice,
+          }),
+        },
+      });
     return productJson(saved);
   });
   refresh();

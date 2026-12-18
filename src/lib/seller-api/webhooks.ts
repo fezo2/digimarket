@@ -1,5 +1,7 @@
 import "server-only";
 import { lookup } from "node:dns/promises";
+import { request as httpsRequest } from "node:https";
+import { isIP } from "node:net";
 import { randomBytes, randomUUID } from "node:crypto";
 import type { Prisma, SellerWebhookEvent } from "@prisma/client";
 import { after } from "next/server";
@@ -100,9 +102,60 @@ export type Deps = {
   resolve?: (host: string) => Promise<{ address: string }[]>;
 };
 
-async function readLimited(res: Response, max = 1_000_000) {
-  const text = await res.text();
-  return text.length > max ? text.slice(0, max) : text;
+// POST over a connection pinned to an address we already checked: the
+// socket's lookup returns only that IP, so a second DNS answer (rebinding to
+// 127.0.0.1 or the metadata address) can never be used. TLS still verifies
+// the certificate for the original host name.
+export function pinnedPost(
+  url: URL,
+  address: { address: string; family: number },
+  headers: Record<string, string>,
+  body: string,
+): Promise<{ status: number; text: string }> {
+  return new Promise((resolve, reject) => {
+    const host = url.hostname.replace(/^\[|\]$/g, "");
+    const req = httpsRequest(
+      {
+        protocol: "https:",
+        host,
+        port: url.port || 443,
+        path: url.pathname + url.search,
+        method: "POST",
+        headers: { ...headers, "Content-Length": Buffer.byteLength(body) },
+        servername: isIP(host) ? undefined : host,
+        lookup: ((
+          _h: string,
+          opts: { all?: boolean },
+          cb: (e: Error | null, a: unknown, f?: number) => void,
+        ) =>
+          opts?.all
+            ? cb(null, [address])
+            : cb(null, address.address, address.family)) as never,
+        timeout: 10000,
+      },
+      (res) => {
+        let text = "";
+        res.setEncoding("utf8");
+        res.on("data", (chunk: string) => {
+          if (text.length < 1_000_000) text += chunk;
+        });
+        res.on("end", () => resolve({ status: res.statusCode ?? 0, text }));
+        res.on("error", reject);
+      },
+    );
+    const timer = setTimeout(() => req.destroy(new TimeoutError()), 10000);
+    req.on("timeout", () => req.destroy(new TimeoutError()));
+    req.on("error", (e) => {
+      clearTimeout(timer);
+      reject(e);
+    });
+    req.on("close", () => clearTimeout(timer));
+    req.end(body);
+  });
+}
+
+class TimeoutError extends Error {
+  name = "TimeoutError";
 }
 
 // One POST to the seller's server. Redirects are not followed and private
@@ -114,35 +167,45 @@ export async function postWebhook(
   headers: Record<string, string>,
   deps: Deps = {},
 ): Promise<Attempt> {
-  const fetcher = deps.fetcher ?? fetch;
   const resolve = deps.resolve ?? ((h: string) => lookup(h, { all: true }));
   const urlError = webhookUrlError(url);
   if (urlError) return { ok: false, error: urlError };
-  const host = new URL(url).hostname.replace(/^\[|\]$/g, "");
+  const target = new URL(url);
+  const host = target.hostname.replace(/^\[|\]$/g, "");
+  let pinned: { address: string; family: number };
   try {
-    const addresses = await resolve(host);
+    const addresses = isIP(host)
+      ? [{ address: host, family: isIP(host) }]
+      : await resolve(host);
     if (!addresses.length || addresses.some((a) => isPrivateAddress(a.address)))
       return { ok: false, error: "the webhook host resolves to a private address" };
+    pinned = { address: addresses[0].address, family: isIP(addresses[0].address) || 4 };
   } catch {
     return { ok: false, error: "could not resolve the webhook host" };
   }
+  const allHeaders = {
+    "Content-Type": "application/json",
+    "User-Agent": "Digiegy-Webhooks/1.0",
+    "X-Digiegy-Signature": signPayload(secret, body, Math.floor(Date.now() / 1000)),
+    ...headers,
+  };
   try {
-    const res = await fetcher(url, {
-      method: "POST",
-      redirect: "manual",
-      signal: AbortSignal.timeout(10000),
-      headers: {
-        "Content-Type": "application/json",
-        "User-Agent": "Digiegy-Webhooks/1.0",
-        "X-Digiegy-Signature": signPayload(secret, body, Math.floor(Date.now() / 1000)),
-        ...headers,
-      },
-      body,
-    });
-    const text = await readLimited(res).catch(() => "");
-    return res.status >= 200 && res.status < 300
-      ? { ok: true, status: res.status, body: text }
-      : { ok: false, status: res.status, body: text, error: `HTTP ${res.status}` };
+    let status: number;
+    let text: string;
+    if (deps.fetcher) {
+      const res = await deps.fetcher(url, {
+        method: "POST",
+        redirect: "manual",
+        signal: AbortSignal.timeout(10000),
+        headers: allHeaders,
+        body,
+      });
+      status = res.status;
+      text = await res.text().catch(() => "");
+    } else ({ status, text } = await pinnedPost(target, pinned, allHeaders, body));
+    return status >= 200 && status < 300
+      ? { ok: true, status, body: text }
+      : { ok: false, status, body: text, error: `HTTP ${status}` };
   } catch (error) {
     return {
       ok: false,

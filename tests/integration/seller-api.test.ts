@@ -97,6 +97,7 @@ test("seller API: keys, products, stock, webhooks and external delivery", async 
     assert.equal(patched.status, 200);
     assert.equal(patched.json.price, 12000);
     assert.equal(patched.json.status, "active");
+    assert.equal(await db.auditLog.count({ where: { targetId: product.id, action: "product.price_api" } }), 1);
     assert.equal((await call(productRoute, "PATCH", { id: product.id }, { price: 50 })).status, 422);
     assert.equal((await call(productRoute, "PATCH", { id: product.id }, { title: "x" })).status, 422);
     // Another seller's product is not found.
@@ -175,6 +176,7 @@ test("seller API: keys, products, stock, webhooks and external delivery", async 
       await db.ledgerEntry.deleteMany({ where: { seller: { userId: { in: users } } } });
       await db.order.deleteMany({ where: { buyerId: { in: users } } });
       await db.product.deleteMany({ where: { seller: { userId: { in: users } } } });
+      await db.auditLog.deleteMany({ where: { actorId: { in: users } } });
       await db.user.deleteMany({ where: { id: { in: users } } });
     }
     if (categoryId) await db.category.delete({ where: { id: categoryId } });

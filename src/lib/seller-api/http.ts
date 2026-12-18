@@ -38,6 +38,21 @@ export async function readJson(req: Request): Promise<Record<string, unknown>> {
   throw new ApiError(400, "invalid_json", "Send a JSON object body");
 }
 
+// Per-store request cap, kept in each server instance's memory: a light guard
+// against a runaway integration, not a hard quota.
+const RATE_LIMIT = 120; // requests a minute
+const hits = new Map<string, { start: number; count: number }>();
+function overLimit(sellerId: string, now = Date.now()) {
+  const h = hits.get(sellerId);
+  if (!h || now - h.start >= 60000) {
+    if (hits.size > 5000) hits.clear();
+    hits.set(sellerId, { start: now, count: 1 });
+    return false;
+  }
+  h.count++;
+  return h.count > RATE_LIMIT;
+}
+
 export function api(
   handler: (seller: SellerProfile, req: Request, params: Record<string, string>) => Promise<Response>,
 ) {
@@ -46,6 +61,8 @@ export function api(
       const seller = await apiSeller(req.headers);
       if (!seller)
         return fail(401, "unauthorized", "Missing, revoked or invalid API key (Authorization: Bearer dgy_...)");
+      if (overLimit(seller.id))
+        return fail(429, "rate_limited", `Over ${RATE_LIMIT} requests a minute, slow down`);
       return await handler(seller, req, await ctx.params);
     } catch (error) {
       if (error instanceof ApiError) return fail(error.status, error.code, error.message);
