@@ -129,3 +129,11 @@ export function startTarget(startParam: string | null) {
   if (!m) return null;
   return { kind: m[1] === "o" ? ("order" as const) : ("product" as const), id: m[2] };
 }
+
+// Telegram counts as the password only: an account with two-step sign in
+// still has to type its code. Inside Telegram Web's frame the code page can't
+// keep its cookies, so those buyers are sent to the Telegram app instead.
+export function telegramSignInStep(user: { twoFactorEnabledAt: Date | null }, embedded: boolean) {
+  if (!user.twoFactorEnabledAt) return "session" as const;
+  return embedded ? ("two-factor-embedded" as const) : ("two-factor" as const);
+}
