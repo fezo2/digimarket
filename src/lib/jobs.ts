@@ -54,6 +54,10 @@ export async function runHourly(now = new Date()) {
     ["checkout-reminders", () => runJob("checkout-reminders")],
     ["renewal-reminders", () => runJob("renewal-reminders")],
     ["indexnow", () => runJob("indexnow")],
+    [
+      "seller-api",
+      async () => (await import("./seller-api/delivery")).runSellerApiJob(),
+    ],
   ];
   if (now.getUTCHours() === 3) steps.push(["cleanup", () => runJob("cleanup")]);
   const done: Record<string, unknown> = {};

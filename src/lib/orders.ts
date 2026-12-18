@@ -11,6 +11,7 @@ import { readOrderSnapshot } from "./order-snapshot";
 import { SELLER_TIERS } from "./config";
 import { earnAffiliateCommission, referralFor } from "./affiliate";
 import { normalizeAiSource } from "./ai-referral";
+import { queueOrderEvents } from "./seller-api/webhooks";
 import { holdWalletForOrder, retakeWalletHold, returnWalletHolds, walletHeld } from "./buyer-wallet";
 
 export class OrderError extends Error {}
@@ -481,7 +482,10 @@ export async function markOrderPaid(
       if (!changed.count) return;
       paidNow = true;
       // Resold items are bought from the supplier after this commits.
-      if (order.items.some((i) => i.supplier)) return;
+      if (order.items.some((i) => i.supplier)) {
+        await queueOrderEvents(tx, orderId, "order.paid");
+        return;
+      }
       const result = await deliverPaidOrder(tx, orderId);
       if (result.error) {
         await releaseOrderStock(tx, orderId);
@@ -494,6 +498,7 @@ export async function markOrderPaid(
           reason: result.error,
         });
       }
+      await queueOrderEvents(tx, orderId, "order.paid");
     },
     { timeout: 15000 },
   );

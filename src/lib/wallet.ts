@@ -19,6 +19,7 @@ import {
   payoutUnlockAt,
 } from "./wallet-validation";
 import { deliverPaidOrder, lockOrder, releaseOrderStock } from "./orders";
+import { queueOrderEvents } from "./seller-api/webhooks";
 import { STAFF_DENIED, staffMayNotTouch } from "./staff-scope";
 import { reverseAffiliateCommission } from "./affiliate";
 import { creditRefund } from "./buyer-wallet";
@@ -455,6 +456,7 @@ async function refundPaidOrder(
   });
   if (!changed.count) return false;
   await releaseOrderStock(tx, orderId);
+  await queueOrderEvents(tx, orderId, "order.refunded");
   for (const item of order.items) {
     await tx.orderItem.update({
       where: { id: item.id },

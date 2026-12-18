@@ -86,48 +86,48 @@ enum DisputeStatus {
 }
 
 model User {
-  sessionVersion  Int       @default(0)
-  id              String    @id @default(cuid())
-  email           String    @unique
-  name            String
-  phone           String?
+  sessionVersion         Int       @default(0)
+  id                     String    @id @default(cuid())
+  email                  String    @unique
+  name                   String
+  phone                  String?
   // Store password. The seller portal and admin panel each keep their own;
   // while one is still null that portal accepts the store password.
-  passwordHash    String
-  sellerPasswordHash String?
-  adminPasswordHash  String?
+  passwordHash           String
+  sellerPasswordHash     String?
+  adminPasswordHash      String?
   // Bumped by a password change on that portal only; sessionVersion above
   // still signs the account out everywhere (suspension, role changes).
-  storeSessionVersion  Int @default(0)
-  sellerSessionVersion Int @default(0)
-  adminSessionVersion  Int @default(0)
+  storeSessionVersion    Int       @default(0)
+  sellerSessionVersion   Int       @default(0)
+  adminSessionVersion    Int       @default(0)
   // Null until the owner opens the link we email at sign up.
-  emailVerifiedAt DateTime?
-  role            Role      @default(BUYER)
-  createdAt       DateTime  @default(now())
-  suspendedAt     DateTime?
-  suspendReason   String?
-  adminNote       String?
+  emailVerifiedAt        DateTime?
+  role                   Role      @default(BUYER)
+  createdAt              DateTime  @default(now())
+  suspendedAt            DateTime?
+  suspendReason          String?
+  adminNote              String?
   // Staff admin: sees only records created on or after this moment.
-  adminDataFrom   DateTime?
+  adminDataFrom          DateTime?
   // Optional two-step sign in with an authenticator app. The pending secret
   // waits for the first code; backup codes are stored hashed and used once.
   twoFactorSecret        String?
   twoFactorPendingSecret String?
   twoFactorEnabledAt     DateTime?
   twoFactorLastStep      Int?
-  twoFactorBackupCodes   String[] @default([])
+  twoFactorBackupCodes   String[]  @default([])
   // Buyer turned off "you left something at checkout" reminders.
   checkoutRemindersOffAt DateTime?
   // Buyer turned off "your subscription ends soon" reminders.
   renewalRemindersOffAt  DateTime?
 
-  seller   SellerProfile?
-  staffOf  SellerStaff?
-  orders   Order[]
-  reviews  Review[]
-  messages Message[]
-  disputes Dispute[]
+  seller        SellerProfile?
+  staffOf       SellerStaff?
+  orders        Order[]
+  reviews       Review[]
+  messages      Message[]
+  disputes      Dispute[]
   oauthAccounts OAuthAccount[]
   affiliate     Affiliate?
   walletEntries BuyerWalletEntry[]
@@ -181,17 +181,24 @@ model SellerProfile {
   // Affiliate rate on this store's sales; null = platform default, 0 = off.
   affiliateBps        Int?
 
-  kycSubmissions KycSubmission[]
-  products       Product[]
-  orderItems     OrderItem[]
-  ledger         LedgerEntry[]
-  payouts        Payout[]
-  coupons        Coupon[]
-  reviews        Review[]
-  replies        SellerReply[]
-  staff          SellerStaff[]
+  kycSubmissions  KycSubmission[]
+  products        Product[]
+  orderItems      OrderItem[]
+  ledger          LedgerEntry[]
+  payouts         Payout[]
+  coupons         Coupon[]
+  reviews         Review[]
+  replies         SellerReply[]
+  staff           SellerStaff[]
   storeCategories StoreCategory[]
   supportMessages SupportMessage[]
+
+  // Seller API (src/lib/seller-api): where sale events are POSTed and the
+  // secret that signs them. Null = no webhook.
+  webhookUrl    String?
+  webhookSecret String?
+  apiKeys       SellerApiKey[]
+  webhookEvents SellerWebhookEvent[]
 }
 
 // A seller's own grouping of their products, shown as filters on their store
@@ -291,40 +298,40 @@ model Category {
 }
 
 model Product {
-  id              String        @id @default(cuid())
-  sellerId        String
-  seller          SellerProfile @relation(fields: [sellerId], references: [id], onDelete: Cascade)
-  categoryId      String
-  category        Category      @relation(fields: [categoryId], references: [id])
+  id               String         @id @default(cuid())
+  sellerId         String
+  seller           SellerProfile  @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  categoryId       String
+  category         Category       @relation(fields: [categoryId], references: [id])
   // The seller's own grouping on their store page (optional).
-  storeCategoryId String?
-  storeCategory   StoreCategory? @relation(fields: [storeCategoryId], references: [id], onDelete: SetNull)
-  slug            String        @unique
-  title           String
-  description     String
-  imageUrl        String?
-  price           Int
-  compareAtPrice  Int?
-  deliveryType    DeliveryType
+  storeCategoryId  String?
+  storeCategory    StoreCategory? @relation(fields: [storeCategoryId], references: [id], onDelete: SetNull)
+  slug             String         @unique
+  title            String
+  description      String
+  imageUrl         String?
+  price            Int
+  compareAtPrice   Int?
+  deliveryType     DeliveryType
   // Content revealed after payment for FILE / TEXT / LINK products.
-  deliveryContent String?
-  instructions    String?
-  status          ProductStatus @default(DRAFT)
-  reviewNote      String?
-  salesEnabled    Boolean       @default(true)
-  minQty          Int           @default(1)
-  maxQty          Int           @default(10)
+  deliveryContent  String?
+  instructions     String?
+  status           ProductStatus  @default(DRAFT)
+  reviewNote       String?
+  salesEnabled     Boolean        @default(true)
+  minQty           Int            @default(1)
+  maxQty           Int            @default(10)
   // Days the seller guarantees the product works; 0 = no warranty.
   // Null only on products listed before it became required.
-  warrantyDays    Int?
+  warrantyDays     Int?
   // How long one purchase lasts, for "renew before it ends" reminders.
   // 0 = not a subscription (or lifetime); null = not set, guessed from the title.
   subscriptionDays Int?
-  soldCount       Int           @default(0)
-  positiveReviews Int           @default(0)
-  negativeReviews Int           @default(0)
-  createdAt       DateTime      @default(now())
-  updatedAt       DateTime      @updatedAt
+  soldCount        Int            @default(0)
+  positiveReviews  Int            @default(0)
+  negativeReviews  Int            @default(0)
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
 
   // Set when the product is resold from an outside supplier (src/lib/supplier.ts):
   // no stock codes are kept here, each paid order is bought from the supplier.
@@ -407,57 +414,57 @@ model Coupon {
 }
 
 model Order {
-  id              String         @id @default(cuid())
-  number          Int            @unique @default(autoincrement())
-  buyerId         String
-  buyer           User           @relation(fields: [buyerId], references: [id])
-  status          OrderStatus    @default(PENDING_PAYMENT)
-  subtotal        Int
-  discount        Int            @default(0)
-  total           Int
-  couponId        String?
-  coupon          Coupon?        @relation(fields: [couponId], references: [id])
-  paymentProvider String?
-  paymentRef      String?
-  paidAt          DateTime?
-  createdAt       DateTime       @default(now())
-  items           OrderItem[]
-  messages        Message[]
-  expiresAt       DateTime
-  refundedAt      DateTime?
-  refundNote      String?
+  id               String             @id @default(cuid())
+  number           Int                @unique @default(autoincrement())
+  buyerId          String
+  buyer            User               @relation(fields: [buyerId], references: [id])
+  status           OrderStatus        @default(PENDING_PAYMENT)
+  subtotal         Int
+  discount         Int                @default(0)
+  total            Int
+  couponId         String?
+  coupon           Coupon?            @relation(fields: [couponId], references: [id])
+  paymentProvider  String?
+  paymentRef       String?
+  paidAt           DateTime?
+  createdAt        DateTime           @default(now())
+  items            OrderItem[]
+  messages         Message[]
+  expiresAt        DateTime
+  refundedAt       DateTime?
+  refundNote       String?
   // When the buyer actually got the money back. Admin refunds are recorded
   // after paying; seller refunds wait here until the admin transfers.
-  refundPaidAt    DateTime?
+  refundPaidAt     DateTime?
   // Kashier refunds: "pending" while the refund call runs, then Kashier's
   // refund transaction id.
   gatewayRefundRef String?
-  reviewReason    String?
-  paidAmount      Int?
+  reviewReason     String?
+  paidAmount       Int?
   // Where the buyer checked out from, shown on the seller's order page.
-  buyerIp         String?
-  buyerCountry    String?
+  buyerIp          String?
+  buyerCountry     String?
   // The AI assistant (chatgpt, perplexity, gemini, copilot, claude) whose
   // answer brought the buyer in the last 30 days, if any.
-  aiSource        String?
-  manualPayment   ManualPayment?
+  aiSource         String?
+  manualPayment    ManualPayment?
   // Manual (InstaPay / wallet) orders: the account the buyer says they pay
   // from, and the exact amount asked for (total plus a few unique piasters)
   // so a forwarded transfer SMS can be matched to this order on its own.
-  payFrom         String?
-  payAmount       Int?
+  payFrom          String?
+  payAmount        Int?
   // The affiliate whose link brought the buyer (last click, from the ref cookie).
-  affiliateId     String?
-  affiliate       Affiliate?     @relation(fields: [affiliateId], references: [id])
+  affiliateId      String?
+  affiliate        Affiliate?         @relation(fields: [affiliateId], references: [id])
   // Set once the buyer was reminded about this unpaid order (or it was
   // folded into a reminder about a newer one), so nobody is nagged twice.
-  reminderSentAt  DateTime?
+  reminderSentAt   DateTime?
   // Part of the total paid from the buyer's site wallet; the payment method
   // (Kashier, transfer) is asked for the rest only.
-  walletAmount    Int            @default(0)
+  walletAmount     Int                @default(0)
   // "wallet" when the refund went to the buyer's site wallet.
-  refundMethod    String?
-  walletEntries   BuyerWalletEntry[]
+  refundMethod     String?
+  walletEntries    BuyerWalletEntry[]
 
   @@index([status, expiresAt])
   @@index([affiliateId, createdAt])
@@ -467,46 +474,46 @@ model Order {
 }
 
 model OrderItem {
-  id               String        @id @default(cuid())
-  orderId          String
-  order            Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  productId        String
-  product          Product       @relation(fields: [productId], references: [id])
-  sellerId         String
-  seller           SellerProfile @relation(fields: [sellerId], references: [id])
-  title            String
-  quantity         Int
-  unitPrice        Int
-  total            Int
-  commissionBps    Int
-  commissionAmount Int
-  sellerNet        Int
-  optionsJson      String?
-  refundedAmount   Int           @default(0)
-  deliveredAt      DateTime?
-  deliveryType     DeliveryType
-  deliveryContent  String?
-  instructions     String?
+  id                String        @id @default(cuid())
+  orderId           String
+  order             Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId         String
+  product           Product       @relation(fields: [productId], references: [id])
+  sellerId          String
+  seller            SellerProfile @relation(fields: [sellerId], references: [id])
+  title             String
+  quantity          Int
+  unitPrice         Int
+  total             Int
+  commissionBps     Int
+  commissionAmount  Int
+  sellerNet         Int
+  optionsJson       String?
+  refundedAmount    Int           @default(0)
+  deliveredAt       DateTime?
+  deliveryType      DeliveryType
+  deliveryContent   String?
+  instructions      String?
   // Supplier purchase for resold products. The attempt number is part of the
   // idempotency key, so a retry after a network error never buys twice.
-  supplier         String?
-  supplierOrderId  String?
-  supplierAttempt  Int           @default(0)
-  supplierError    String?
+  supplier          String?
+  supplierOrderId   String?
+  supplierAttempt   Int           @default(0)
+  supplierError     String?
   // Affiliate rate copied at checkout; the commission is earned on delivery
   // out of the platform's commission (never more than commissionAmount).
-  affiliateBps     Int           @default(0)
+  affiliateBps      Int           @default(0)
   // Plan length copied at checkout (chosen option, product setting or title);
   // 0 = no renewal reminder. Null on items bought before reminders existed.
   subscriptionDays  Int?
   // Set once the buyer was told this subscription ends soon.
   renewalReminderAt DateTime?
 
-  stockItems StockItem[]
+  stockItems       StockItem[]
   affiliateEntries AffiliateEntry[]
-  review     Review?
-  disputes   Dispute[]
-  ledger     LedgerEntry[]
+  review           Review?
+  disputes         Dispute[]
+  ledger           LedgerEntry[]
 
   @@index([sellerId])
   @@index([renewalReminderAt, deliveredAt])
@@ -785,16 +792,16 @@ model Announcement {
 // One row per supplier (id = "prodseller"): which store resells it and how
 // supplier prices in USD become store prices in piasters.
 model SupplierSettings {
-  id        String   @id
-  sellerId  String?
-  usdRate   Int      @default(5500) // piasters per 1 USD
-  multiplierBps Int @default(25000) // 25000 = store price is 2.5x the cost
-  apiKey    String? // ProdSeller key saved from the admin panel; env is the fallback
+  id            String   @id
+  sellerId      String?
+  usdRate       Int      @default(5500) // piasters per 1 USD
+  multiplierBps Int      @default(25000) // 25000 = store price is 2.5x the cost
+  apiKey        String? // ProdSeller key saved from the admin panel; env is the fallback
   // New supplier products are created on the store by the sync job.
-  autoImport Boolean @default(true)
+  autoImport    Boolean  @default(true)
   // Claude API key for Arabic names of auto-added products; env ANTHROPIC_API_KEY is the fallback.
-  aiKey     String?
-  updatedAt DateTime @updatedAt
+  aiKey         String?
+  updatedAt     DateTime @updatedAt
 }
 
 // Every supplier product the auto-import has already handled (added, skipped
@@ -807,7 +814,6 @@ model SupplierKnownProduct {
 
   @@id([supplier, productId])
 }
-
 
 enum AffiliateEntryType {
   COMMISSION
@@ -860,18 +866,18 @@ model AffiliateEntry {
 }
 
 model AffiliatePayout {
-  id            String         @id @default(cuid())
+  id            String           @id @default(cuid())
   affiliateId   String
-  affiliate     Affiliate      @relation(fields: [affiliateId], references: [id], onDelete: Cascade)
+  affiliate     Affiliate        @relation(fields: [affiliateId], references: [id], onDelete: Cascade)
   amount        Int
   method        PayoutMethod
   account       String
   holderName    String
-  status        PayoutStatus   @default(REQUESTED)
+  status        PayoutStatus     @default(REQUESTED)
   reference     String?
   rejectReason  String?
   processedById String?
-  createdAt     DateTime       @default(now())
+  createdAt     DateTime         @default(now())
   processedAt   DateTime?
   entries       AffiliateEntry[]
 
@@ -881,12 +887,12 @@ model AffiliatePayout {
 
 // One row (id = "default"), edited from /admin/affiliates.
 model AffiliateSettings {
-  id          String   @id
-  enabled     Boolean  @default(true)
-  rateBps     Int      @default(500) // 500 = 5% of the order total
-  holdDays    Int      @default(7) // earliest release after delivery
-  minPayout   Int      @default(20000) // piasters (EGP 200)
-  updatedAt   DateTime @updatedAt
+  id        String   @id
+  enabled   Boolean  @default(true)
+  rateBps   Int      @default(500) // 500 = 5% of the order total
+  holdDays  Int      @default(7) // earliest release after delivery
+  minPayout Int      @default(20000) // piasters (EGP 200)
+  updatedAt DateTime @updatedAt
 }
 
 // Abandoned checkout reminders (one row, id = "default"). No row means the
@@ -952,27 +958,64 @@ model SupportMessage {
 // supportUrl: where buyers reach support, usually a Telegram bot
 // (https://t.me/<bot>). Empty falls back to the SUPPORT_TELEGRAM env var.
 model SiteSettings {
-  id         String   @id
-  supportUrl String?
+  id               String   @id
+  supportUrl       String?
   // The owner's Telegram chat with the support bot, saved when they open the
   // one-time admin link from /admin/buyer-support.
   supportAdminChat String?
-  updatedAt  DateTime @updatedAt
+  updatedAt        DateTime @updatedAt
 }
 
 // People who wrote to the buyer support bot (SUPPORT_BOT_TOKEN). chatId is
 // the Telegram private chat; orderNumber the last order they asked about,
 // so a confirmed or rejected manual transfer can be told to them.
 model SupportChat {
-  chatId      String   @id
+  chatId      String    @id
   name        String?
   username    String?
   orderNumber Int?
   ackedAt     DateTime?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
 
   @@index([orderNumber])
+}
+
+// A seller's API key. Only its SHA-256 hash is kept; the key itself is shown
+// once when created. Revoked keys stay for the record.
+model SellerApiKey {
+  id         String        @id @default(cuid())
+  sellerId   String
+  seller     SellerProfile @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  name       String
+  prefix     String
+  keyHash    String        @unique
+  lastUsedAt DateTime?
+  revokedAt  DateTime?
+  createdAt  DateTime      @default(now())
+
+  @@index([sellerId])
+}
+
+// Outgoing webhook to a seller's server, retried with backoff until it gets
+// a 2xx. dedupeKey stops the same event from being queued twice.
+model SellerWebhookEvent {
+  id         String        @id @default(cuid())
+  sellerId   String
+  seller     SellerProfile @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  event      String
+  dedupeKey  String        @unique
+  payload    String
+  status     String        @default("pending") // pending | sent | failed
+  attempts   Int           @default(0)
+  nextAt     DateTime      @default(now())
+  lastStatus Int?
+  lastError  String?
+  sentAt     DateTime?
+  createdAt  DateTime      @default(now())
+
+  @@index([status, nextAt])
+  @@index([sellerId, createdAt])
 }
 
 // The buyer's site wallet: refunds land here and pay for later orders.
