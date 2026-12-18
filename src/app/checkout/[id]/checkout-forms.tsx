@@ -17,6 +17,8 @@ export function CheckoutForms({
   locked,
   methods = [],
   kashierCards = false,
+  walletBalance = 0,
+  total = 0,
 }: {
   id: string;
   coupon: string;
@@ -25,8 +27,14 @@ export function CheckoutForms({
   methods?: string[];
   // Kashier's page takes cards too, not only mobile wallets.
   kashierCards?: boolean;
+  // The buyer's site wallet balance; 0 hides the wallet options.
+  walletBalance?: number;
+  total?: number;
 }) {
-  const { t } = useI18n();
+  const { t, money } = useI18n();
+  const walletCovers = walletBalance > 0 && walletBalance >= total;
+  const [useWallet, setUseWallet] = useState(true);
+  const rest = useWallet && walletBalance > 0 ? Math.max(0, total - walletBalance) : total;
   const label = (m: string) => METHOD_LABELS[m === "kashier" && kashierCards ? "kashierCards" : m];
   const [couponState, couponAction, couponPending] = useActionState(
     changeCoupon.bind(null, id),
@@ -69,13 +77,51 @@ export function CheckoutForms({
         )}
       </form>
       <form action={paymentAction} className="space-y-3">
+        {walletCovers && (
+          <>
+            <button
+              name="method"
+              value="wallet"
+              className="btn-primary flex w-full flex-col items-center gap-0.5 py-3"
+              disabled={couponPending || paymentPending}
+            >
+              <span>{paymentPending ? t("بنجهّز الدفع…") : t("ادفع من رصيدك")}</span>
+              <span className="text-xs font-normal opacity-80">
+                {t("رصيدك {balance}، والكود بيوصلك فورًا.", { balance: money(walletBalance) })}
+              </span>
+            </button>
+            <p className="text-center text-sm text-slate-500">{t("أو ادفع بطريقة تانية:")}</p>
+          </>
+        )}
+        {walletBalance > 0 && !walletCovers && (
+          <label className="flex items-start gap-3 rounded-xl border border-brand-200 bg-brand-50 p-3 text-sm">
+            <input
+              type="checkbox"
+              name="wallet"
+              value="1"
+              checked={useWallet}
+              onChange={(e) => setUseWallet(e.target.checked)}
+              className="mt-1"
+            />
+            <span>
+              <span className="block font-semibold">
+                {t("اخصم رصيدك ({balance}) من الطلب", { balance: money(walletBalance) })}
+              </span>
+              {useWallet && (
+                <span className="text-slate-600">
+                  {t("هتدفع الباقي بس: {amount}", { amount: money(rest) })}
+                </span>
+              )}
+            </span>
+          </label>
+        )}
         {methods.length > 1 ? (
           methods.map((m, i) => (
             <button
               key={m}
               name="method"
               value={m}
-              className={`${i === 0 ? "btn-primary" : "btn-outline"} flex w-full flex-col items-center gap-0.5 py-3`}
+              className={`${i === 0 && !walletCovers ? "btn-primary" : "btn-outline"} flex w-full flex-col items-center gap-0.5 py-3`}
               disabled={couponPending || paymentPending}
             >
               <span>{paymentPending ? t("بنجهّز الدفع…") : t(label(m)?.title ?? "ادفع دلوقتي")}</span>
@@ -86,7 +132,7 @@ export function CheckoutForms({
           <button
             name="method"
             value={methods[0] ?? ""}
-            className="btn-primary w-full"
+            className={`${walletCovers ? "btn-outline" : "btn-primary"} w-full`}
             disabled={couponPending || paymentPending}
           >
             {paymentPending ? t("بنجهّز الدفع…") : t("ادفع دلوقتي")}

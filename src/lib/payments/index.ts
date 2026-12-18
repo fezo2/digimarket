@@ -1,7 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { db } from "../db";
-import { OrderError } from "../orders";
+import { amountDue, OrderError } from "../orders";
 import { checkoutMethods, kashierConfig, kashierMethods, paymentConfig, type PaymentMethod } from "./config";
 import { kashierAmount, kashierApiHost } from "./kashier";
 
@@ -78,7 +78,7 @@ export function getPaymentProvider(method?: string, adminPreview = false): Payme
       const existing = readPaymobIntent(current.paymentRef);
       if (
         current.status !== "PENDING_PAYMENT" ||
-        current.total !== order.total ||
+        amountDue(current) !== order.total ||
         current.paymentProvider !== "paymob" ||
         current.expiresAt <= new Date()
       )
@@ -90,7 +90,8 @@ export function getPaymentProvider(method?: string, adminPreview = false): Payme
           status: "PENDING_PAYMENT",
           paymentProvider: "paymob",
           paymentRef: null,
-          total: order.total,
+          total: current.total,
+          walletAmount: current.walletAmount,
         },
         data: { paymentRef: "creating" },
       });
@@ -190,7 +191,7 @@ function kashierProvider(
       });
       if (
         current.status !== "PENDING_PAYMENT" ||
-        current.total !== order.total ||
+        amountDue(current) !== order.total ||
         current.paymentProvider !== "kashier" ||
         current.expiresAt <= new Date()
       )
@@ -205,7 +206,8 @@ function kashierProvider(
           status: "PENDING_PAYMENT",
           paymentProvider: "kashier",
           paymentRef: null,
-          total: order.total,
+          total: current.total,
+          walletAmount: current.walletAmount,
         },
         data: { paymentRef: "creating" },
       });

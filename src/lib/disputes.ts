@@ -174,7 +174,8 @@ export async function resolveDispute(
       });
       if (!["PAID", "REFUNDED"].includes(order.status))
         throw new CommunityError("حالة الطلب مش مناسبة للاسترداد");
-      await refundOrder(userId, order.id, value, tx);
+      // Complaint refunds go to the buyer's site wallet straight away.
+      await refundOrder(userId, order.id, value, tx, true);
     }
     const status = refund ? "RESOLVED_REFUND" : "RESOLVED_NO_REFUND";
     const changed = await tx.dispute.updateMany({
@@ -200,7 +201,7 @@ export async function resolveDispute(
         orderId: target.orderItem.orderId,
         senderId: userId,
         kind: "SYSTEM",
-        body: `${refund ? "اتردّت الفلوس للمشتري" : "الشكوى اترفضت"}: ${value}`,
+        body: `${refund ? "اتردّت الفلوس لرصيد المشتري في الموقع" : "الشكوى اترفضت"}: ${value}`,
       },
     });
     await enqueueNotice(tx, target.orderItem.sellerId, "dispute.resolved", {

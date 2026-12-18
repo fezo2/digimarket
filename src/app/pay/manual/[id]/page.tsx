@@ -2,7 +2,7 @@ import { i18n } from "@/lib/prefs";
 import { notFound, redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { releaseExpiredOrders } from "@/lib/orders";
+import { releaseExpiredOrders, amountDue } from "@/lib/orders";
 import { manualConfig } from "@/lib/payments/config";
 import { ActionForm } from "@/components/action-form";
 import { sendManualPayment, setPayFrom } from "./actions";
@@ -26,6 +26,7 @@ export default async function ManualPayment({
     select: {
       number: true,
       total: true,
+      walletAmount: true,
       status: true,
       expiresAt: true,
       payFrom: true,
@@ -149,7 +150,7 @@ export default async function ManualPayment({
           </p>
           <p className="text-sm">
             {t("لو المحفظة مش بتقبل قروش حوّل {amount} من نفس الرقم اللي كتبته.", {
-              amount: money(order.total),
+              amount: money(amountDue(order)),
             })}
           </p>
         </section>
@@ -183,7 +184,7 @@ export default async function ManualPayment({
       <h1 className="text-2xl font-bold">{t("ادفع طلب #")}{order.number}</h1>
       <section className="card space-y-3 p-6">
         <p className="text-lg font-bold">
-          {t("حوّل بالظبط ")}{money(order.total)}
+          {t("حوّل بالظبط ")}{money(amountDue(order))}
         </p>
         {config.instapay && (
           <p>

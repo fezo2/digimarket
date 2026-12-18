@@ -1,9 +1,10 @@
 import { en as base } from "@/i18n/en";
 import { enSeller } from "@/i18n/en-seller";
 import { enAffiliate } from "@/i18n/en-affiliate";
+import { enWallet } from "@/i18n/en-wallet";
 
 // The seller portal keeps its strings in their own file.
-export const en: Record<string, string> = { ...base, ...enSeller, ...enAffiliate };
+export const en: Record<string, string> = { ...base, ...enSeller, ...enAffiliate, ...enWallet };
 
 // Arabic is the source language: every UI string is written in Arabic and
 // looked up in the English dictionary by that exact text. Anything missing

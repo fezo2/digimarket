@@ -2,7 +2,8 @@ import "server-only";
 import { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { db } from "./db";
-import { lockOrder, markOrderPaid, releaseOrderStock } from "./orders";
+import { amountDue, lockOrder, markOrderPaid, releaseOrderStock } from "./orders";
+import { returnWalletHolds } from "./buyer-wallet";
 import { finalizeUpload } from "./finalize-upload";
 import { deletePrivateFile } from "./storage";
 import { checkMagic, uploadSpec, UploadError } from "./storage-rules";
@@ -197,7 +198,10 @@ export async function rejectManualPayment(
       where: { id: payment.orderId, status: "PENDING_PAYMENT" },
       data: { status: "CANCELLED" },
     });
-    if (cancelled.count) await releaseOrderStock(tx, payment.orderId);
+    if (cancelled.count) {
+      await releaseOrderStock(tx, payment.orderId);
+      await returnWalletHolds(tx, [payment.orderId]);
+    }
     await tx.auditLog.create({
       data: {
         actorId,
@@ -240,6 +244,7 @@ export async function confirmOrderPaidByAdmin(
     select: {
       id: true,
       total: true,
+      walletAmount: true,
       status: true,
       buyerId: true,
       createdAt: true,
@@ -262,11 +267,11 @@ export async function confirmOrderPaidByAdmin(
   if (order.status !== "PENDING_PAYMENT" && order.status !== "CANCELLED")
     throw new ManualPaymentError("حالة الطلب ما تسمحش بتأكيد الدفع");
   if (order.manualPayment?.status === "SUBMITTED")
-    return confirmManualPayment(actorId, order.manualPayment.id, order.total, reviewNote);
+    return confirmManualPayment(actorId, order.manualPayment.id, amountDue(order), reviewNote);
   await markOrderPaid(orderId, {
     provider: "manual",
     reference: "admin:" + orderId,
-    amount: order.total,
+    amount: amountDue(order),
   });
   const paid = await db.order.findUnique({
     where: { id: orderId },

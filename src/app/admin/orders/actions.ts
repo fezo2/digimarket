@@ -2,7 +2,7 @@
 import { after } from "next/server";
 import { notifySupportChats } from "@/lib/support-bot";
 import { requireAdmin } from "@/lib/auth";
-import { markRefundPaid, refundOrder, redeliverOrder } from "@/lib/wallet";
+import { markRefundPaid, refundOrder, refundPendingToWallet, redeliverOrder } from "@/lib/wallet";
 import { idSchema, noteSchema } from "@/lib/wallet-validation";
 import { db } from "@/lib/db";
 import { GatewayRefundError, refundThroughKashier } from "@/lib/payments/kashier-refund";
@@ -44,6 +44,30 @@ export async function recordRefund(
     return {
       success: changed ? "استرداد الفلوس اتسجل" : "الطلب اتعالج قبل كده",
     };
+  } catch (error) {
+    return walletActionError(error);
+  }
+}
+// Refund straight into the buyer's site wallet (a paid order), or move a
+// refund still waiting to be paid back there.
+export async function refundToWallet(
+  _: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  const actor = await requireAdmin();
+  try {
+    const id = idSchema.parse(form.get("id"));
+    const order = await db.order.findUnique({ where: { id }, select: { status: true } });
+    const changed =
+      order?.status === "PAID"
+        ? await refundOrder(actor.id, id, noteSchema.parse(form.get("note")), undefined, true)
+        : await refundPendingToWallet(actor.id, id);
+    revalidatePath("/admin/orders");
+    revalidatePath("/admin", "layout");
+    revalidatePath(`/account/orders/${id}`);
+    revalidatePath("/account/wallet");
+    revalidatePath("/seller/wallet");
+    return { success: changed ? "الفلوس نزلت في رصيد المشتري" : "الطلب اتعالج قبل كده" };
   } catch (error) {
     return walletActionError(error);
   }

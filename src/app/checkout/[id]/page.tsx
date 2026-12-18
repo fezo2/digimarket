@@ -8,6 +8,7 @@ import { readOrderSnapshot } from "@/lib/order-snapshot";
 import { quote } from "@/lib/pricing";
 import { checkoutMethods, kashierMethods, kashierPreview } from "@/lib/payments/config";
 import { CancelOrderButton, CheckoutForms, Countdown } from "./checkout-forms";
+import { buyerBalance } from "@/lib/buyer-wallet";
 
 export default async function Checkout({
   params,
@@ -28,6 +29,7 @@ export default async function Checkout({
       number: true,
       status: true,
       total: true,
+      walletAmount: true,
       expiresAt: true,
       paymentProvider: true,
       coupon: { select: { code: true } },
@@ -60,6 +62,8 @@ export default async function Checkout({
     );
   if (!item) notFound();
   const snapshot = readOrderSnapshot(item.optionsJson);
+  // The wallet is offered once, before the payment method is locked in.
+  const walletBalance = order.paymentProvider ? 0 : Math.max(0, await buyerBalance(user.id));
   const beforeCoupon = quote({
     ...snapshot.pricing,
     quantity: item.quantity,
@@ -89,6 +93,12 @@ export default async function Checkout({
             value={Math.max(0, beforeCoupon.total - order.total)}
           />
           <Row label={t("الإجمالي")} value={order.total} />
+          {order.walletAmount > 0 && (
+            <>
+              <Row label={t("اتدفع من رصيدك")} value={order.walletAmount} />
+              <Row label={t("الباقي المطلوب")} value={order.total - order.walletAmount} />
+            </>
+          )}
         </dl>
         <Countdown expiresAt={order.expiresAt.toISOString()} />
         <CheckoutForms
@@ -101,6 +111,8 @@ export default async function Checkout({
               : checkoutMethods(process.env, kashierPreview(user))
           }
           kashierCards={kashierMethods().includes("card")}
+          walletBalance={walletBalance}
+          total={order.total}
         />
         <CancelOrderButton id={id} />
       </div>
